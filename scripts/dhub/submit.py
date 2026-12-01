@@ -2,56 +2,51 @@
 
 from __future__ import annotations
 
-import argparse
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 
 import digitalhub as dh
-from omegaconf import OmegaConf
+from hydra.core.global_hydra import GlobalHydra
+from hydra.core.hydra_config import HydraConfig
+from omegaconf import DictConfig
 
-from common.paths import CONFIGS_ROOT, REPO_ROOT
+from common.paths import REPO_ROOT
 
 
-def script_argument_parser(description: str, forced: str) -> argparse.ArgumentParser:
-    """Return the parser every script shares, for it to add its own flags to.
+def command_line_stage_overrides(switches: Collection[str]) -> list[str]:
+    """Return the command line's overrides of the stage's config, clearing Hydra.
 
     Args:
-        description: What the script does, shown by --help.
-        forced: What --force redoes in this script.
+        switches: The script's own keys, left out with the platform's.
 
     Returns:
-        parser: The parser holding --dh, --force and --ref.
+        overrides: The rest, which the stage composes its own config with.
     """
-    parser = argparse.ArgumentParser(description=description)
-    parser.add_argument(
-        "--dh", action="store_true", help="submit to DigitalHub instead of running here"
-    )
-    parser.add_argument("--force", action="store_true", help=forced)
-    parser.add_argument("--ref", default="main", help="branch, tag, or commit to run")
-    return parser
+    left_out = {*switches, "digitalhub"}
+    overrides = [
+        one
+        for one in HydraConfig.get().overrides.task
+        if one.split("=")[0].lstrip("+~").split(".")[0] not in left_out
+    ]
+    GlobalHydra.instance().clear()
+    return overrides
 
 
 def submit_stage_run(
-    stage: str, ref: str, overrides: Sequence[str] = (), **parameters
-) -> int:
+    stage: str,
+    ref: str,
+    platform: DictConfig,
+    overrides: Sequence[str] = (),
+    **parameters,
+) -> None:
     """Register a version of one stage from a pushed commit, and run it.
 
     Args:
         stage: The stage to submit, as `digitalhub.yaml` names its resources.
         ref: The branch, tag, or commit the platform clones.
-        overrides: Hydra overrides, `resources.` ones of the platform config and the
-            rest of the stage's own, handed to the job.
+        platform: The DigitalHub config, its overrides applied.
+        overrides: Hydra overrides of the stage's own config, handed to the job.
         **parameters: What the handler is called with on the platform.
-
-    Returns:
-        code: A process exit code, zero once the job is started.
     """
-    platform = OmegaConf.merge(
-        OmegaConf.load(CONFIGS_ROOT / "digitalhub.yaml"),
-        OmegaConf.from_dotlist(
-            [one for one in overrides if one.startswith("resources.")]
-        ),
-    )
-    handed = [one for one in overrides if not one.startswith("resources.")]
     asked = platform.resources[stage]
     # The job installs the repository's requirements itself, so no image is built
     function = dh.get_or_create_project(platform.project).new_function(
@@ -76,11 +71,10 @@ def submit_stage_run(
             "stage": stage,
             "arguments": parameters
             | {"workers": asked.cpu}
-            | ({"overrides": handed} if handed else {}),
+            | ({"overrides": list(overrides)} if overrides else {}),
             "requirements": function.spec.requirements,
             "dataset_archive": platform.dataset_archive,
         },
         wait=False,
     )
     print(run.key)
-    return 0

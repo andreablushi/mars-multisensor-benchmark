@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from mars_multisensor_dataset.common.config import load_config
 
 from common.paths import CONFIGS_ROOT, VERSION_ROOT
@@ -41,10 +43,17 @@ GRID_POINTS = 11
 GRID_SPACING_KM = 3.0
 
 
-def read_ice_consistency_settings() -> IceConsistencySettings:
-    """Read `ice_consistency.yaml` into the settings of the SWIM sampling.
+def read_ice_consistency_settings(
+    overrides: Sequence[str] = (),
+) -> IceConsistencySettings:
+    """Read `ice_consistency.yaml` with its overrides into the SWIM sampling settings.
+
+    Args:
+        overrides: Hydra overrides of the file, such as `icy_share=0.6`.
 
     Returns:
         settings: The thresholds and the icy share every tile is labelled with.
     """
-    return load_config("ice_consistency", IceConsistencySettings, root=CONFIGS_ROOT)
+    return load_config(
+        "ice_consistency", IceConsistencySettings, tuple(overrides), root=CONFIGS_ROOT
+    )

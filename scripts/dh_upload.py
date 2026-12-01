@@ -3,32 +3,30 @@
 
 from __future__ import annotations
 
-import argparse
-
 import digitalhub as dh
+import hydra
 from dhub import store
-from omegaconf import OmegaConf
+from omegaconf import DictConfig
 
-from common.paths import CONFIGS_ROOT
 from lavaflow import configs
 
 
-def main() -> int:
+@hydra.main(
+    config_path="../configs", config_name="scripts/dh_upload", version_base="1.3"
+)
+def main(composed: DictConfig) -> None:
     """Upload the verdicts the lava flow annotation notebook wrote.
 
-    Returns:
-        code: A process exit code, zero once they are up.
+    Args:
+        composed: The platform config, under `digitalhub`.
     """
-    argparse.ArgumentParser(description=__doc__).parse_args()
-    platform = OmegaConf.load(CONFIGS_ROOT / "digitalhub.yaml")
     store.upload_folder_as_artifact(
-        dh.get_or_create_project(platform.project),
+        dh.get_or_create_project(composed.digitalhub.project),
         store.LAVAFLOW,
         configs.LAVAFLOW_ROOT,
         [configs.LAVAFLOW_VERDICTS_PATH],
     )
-    return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()

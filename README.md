@@ -16,22 +16,24 @@ uv run ruff check . && uv run ruff format . # lint, over the whole repo
 
 ## Running it
 
-Each script runs here by default, or on DigitalHub with `--dh`. Run them after the dataset's selection and evaluation draw.
+Each script runs here by default, or on DigitalHub with `dh=true`. Every argument is a Hydra `key=value` override: a script's switches below, any key of the part's config (`build.name=x`), or `digitalhub.` keys of the platform config (`digitalhub.resources.build_lavaflow.cpu=8`); `-m` sweeps comma-separated values. Run them after the dataset's selection and evaluation draw.
 
 ```bash
-uv run python scripts/ice_consistency_pipeline.py            # the grid and evaluation ice labels
-uv run python scripts/lavaflow_pipeline.py --labels          # list the lava flow crops
-uv run python scripts/lavaflow_pipeline.py --annotation      # build every candidate, to review
-uv run python scripts/lavaflow_pipeline.py                   # build the reviewed crops
+uv run python scripts/ice_consistency_pipeline.py              # the grid and evaluation ice labels
+uv run python scripts/lavaflow_pipeline.py labels=true         # list the lava flow crops
+uv run python scripts/lavaflow_pipeline.py annotation=true     # build every candidate, to review
+uv run python scripts/lavaflow_pipeline.py                     # build the reviewed crops
 ```
 
-| Flag | Script | What it does |
+| Switch | Script | What it does |
 | --- | --- | --- |
-| `--labels` | `lavaflow_pipeline.py` | list the candidate crops alone, from the dataset's coverage |
-| `--annotation` | `lavaflow_pipeline.py` | build every candidate crop, rather than the reviewed ones |
-| `--force` | all | fetch the SWIM maps again, or build from nothing |
-| `--dh` | all | submit to DigitalHub instead of running here |
-| `--ref` | all | with `--dh`, the branch, tag, or commit the platform clones |
+| `labels=true` | `lavaflow_pipeline.py` | list the candidate crops alone, from the dataset's coverage |
+| `annotation=true` | `lavaflow_pipeline.py` | build every candidate crop, rather than the reviewed ones |
+| `force=true` | both pipelines | fetch the SWIM maps again, or build from nothing |
+| `dh=true` | both pipelines | submit to DigitalHub instead of running here |
+| `ref=<ref>` | both pipelines | with `dh=true`, the branch, tag, or commit the platform clones (`main`) |
+
+Each script's switches and the configs it composes are in `configs/scripts/<script>.yaml`; `--help` prints them.
 
 A DigitalHub job installs `requirements.txt`, then unpacks the dataset's main branch under `/shared` and imports it from there, so the dataset finds its configs and data root. Export the requirements again whenever `uv.lock` changes:
 
@@ -41,9 +43,9 @@ uv export --no-hashes --no-dev --group digitalhub --no-emit-project --no-sources
 
 ## The lava flow build
 
-The lava flow build holds SHARAD alone, for retrieving buried lava flow reflectors. `regions` in `configs/lavaflow.yaml` lists the regions where papers report them and the tracks each paper names. `--labels` lists one crop per track and tile of a region that the dataset selection's own admit takes (`admits.SHARAD` traces on the tile), kept by the selection or not, and flags the tracks the paper names as `named`. A crop the build cannot fill with one whole patch is emptied, as in every dataset build.
+The lava flow build holds SHARAD alone, for retrieving buried lava flow reflectors. `regions` in `configs/lavaflow.yaml` lists the regions where papers report them and the tracks each paper names. `labels=true` lists one crop per track and tile of a region that the dataset selection's own admit takes (`admits.SHARAD` traces on the tile), kept by the selection or not, and flags the tracks the paper names as `named`. A crop the build cannot fill with one whole patch is emptied, as in every dataset build.
 
-Review the candidate crops in `notebooks/annotation_lavaflow.ipynb`, which writes `data/<version>/lavaflow/verdicts_lavaflow.json`, and upload it with `dh_upload.py`. `lavaflow_pipeline.py` without `--annotation` then builds, from nothing, only the crops reviewed as reflector or none into `data/<version>/lavaflow/dataset`, with `lavaflow_labels.parquet` holding each crop's verdict and `named` flag. It deletes what that build held before, on disk or published, so an unsure crop is never fetched; run it with `--dh`, since it downloads every crop again.
+Review the candidate crops in `notebooks/annotation_lavaflow.ipynb`, which writes `data/<version>/lavaflow/verdicts_lavaflow.json`, and upload it with `dh_upload.py`. `lavaflow_pipeline.py` without `annotation=true` then builds, from nothing, only the crops reviewed as reflector or none into `data/<version>/lavaflow/dataset`, with `lavaflow_labels.parquet` holding each crop's verdict and `named` flag. It deletes what that build held before, on disk or published, so an unsure crop is never fetched; run it with `dh=true`, since it downloads every crop again.
 
 ## What it publishes
 

@@ -1,0 +1,26 @@
+# @package _global_
+# The SWIM ice labels of every grid tile and evaluation box, run here or on DigitalHub.
+
+defaults:
+  - /ice_consistency
+  - /digitalhub@digitalhub
+  - override /hydra/job_logging: none
+  - override /hydra/hydra_logging: none
+  - _self_
+
+hydra:
+  run:
+    dir: .
+  sweep:
+    dir: .
+    subdir: .
+  output_subdir: null
+
+# Whether to fetch the SWIM maps again rather than read them.
+force: false
+
+# Whether to submit to DigitalHub instead of running here.
+dh: false
+
+# With dh, the branch, tag, or commit the platform clones.
+ref: main
