@@ -39,6 +39,7 @@ def ice_labels_of_boxes(
     shallow, deep, radar = (
         read_swim_consistency_layer(layer)[pixels] for layer in LAYERS
     )
+    radar[radar == 0] = np.nan
     icy_shallow = shallow >= settings.threshold_1_5m
     icy_deep = deep >= settings.threshold_5m
     return [

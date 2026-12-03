@@ -32,7 +32,8 @@ class IceLabel:
             rows from the north and points from the west. (P * P,)
         consistency_5m: The same below 5 m. (P * P,)
         radar_surface_power: The ice consistency of SHARAD's surface echo power
-            alone at every point, one of -1, -0.5, 0, 0.5 and 1. (P * P,)
+            alone at every point, one of -1, -0.5, 0.5 and 1, NaN where SWIM has 0.
+            (P * P,)
         icy_points_1_5m: Whether each point is icy between 1 and 5 m. (P * P,)
         icy_points_5m: Whether each point is icy below 5 m. (P * P,)
         ice_1_5m: Whether enough of its points are icy between 1 and 5 m.
