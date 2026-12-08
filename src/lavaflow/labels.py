@@ -8,10 +8,11 @@ from mars_multisensor_dataset.analysis.models.settings import AnalysisSettings
 from mars_multisensor_dataset.analysis.selector.filters.admit import floor_km2
 from mars_multisensor_dataset.analysis.utils.tile_group import every_tile, tile_grid
 from mars_multisensor_dataset.building.configs import sharad
+from mars_multisensor_dataset.building.metadata.index import read_observation_metadata
 
 from lavaflow.analysis.artifacts import read_lavaflow_labels, write_lavaflow_labels
 from lavaflow.analysis.candidates import candidate_lavaflow_labels
-from lavaflow.configs import candidate_crop_path
+from lavaflow.configs import CANDIDATES_ROOT
 from lavaflow.models import LavaFlowLabel, LavaFlowRegion
 
 
@@ -50,6 +51,9 @@ def built_candidate_labels() -> list[LavaFlowLabel]:
     Returns:
         labels: The candidate crops on disk, in the order they were written.
     """
+    built = {
+        (one.tile, one.identifier) for one in read_observation_metadata(CANDIDATES_ROOT)
+    }
     return [
-        label for label in read_lavaflow_labels() if candidate_crop_path(label).exists()
+        label for label in read_lavaflow_labels() if (label.tile, label.track) in built
     ]

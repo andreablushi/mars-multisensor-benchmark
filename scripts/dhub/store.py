@@ -5,7 +5,7 @@ from __future__ import annotations
 import shutil
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
-from itertools import repeat
+from itertools import batched, repeat
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -29,6 +29,8 @@ ARTIFACTS = {
     LAVAFLOW: LAVAFLOW_ROOT,
 }
 SHARED = ("coverage",)
+
+DELETED_AT_ONCE = 1000
 
 
 def published_artifact_name(name: str) -> str:
@@ -118,11 +120,27 @@ def delete_published_folder(project, name: str, subfolder: str = "") -> None:
     pages = client.get_paginator("list_objects_v2").paginate(
         Bucket=bucket, Prefix=prefix
     )
-    keys = [{"Key": one["Key"]} for page in pages for one in page.get("Contents", [])]
-    print(f"deleting {name}/{subfolder}, {len(keys):,} files", flush=True)
-    for start in range(0, len(keys), 1000):
+    held = [one["Key"] for page in pages for one in page.get("Contents", [])]
+    names = [key[len(prefix) :] for key in held]
+    delete_published_files(project, name, names, subfolder)
+
+
+def delete_published_files(
+    project, name: str, names: Sequence[str], subfolder: str = ""
+) -> None:
+    """Delete some files of one published folder, however deep they sit.
+
+    Args:
+        project: The DigitalHub project the folder is logged into.
+        name: The folder, its version added unless shared.
+        names: The files, each by its path inside the folder or its subfolder.
+        subfolder: The folder inside it the paths start at, or "" for its top.
+    """
+    client, bucket, prefix = stored_folder_location(project, name, subfolder)
+    print(f"deleting {name}/{subfolder}, {len(names):,} files", flush=True)
+    for held in batched(names, DELETED_AT_ONCE):
         client.delete_objects(
-            Bucket=bucket, Delete={"Objects": keys[start : start + 1000]}
+            Bucket=bucket, Delete={"Objects": [{"Key": prefix + one} for one in held]}
         )
 
 
@@ -156,11 +174,33 @@ def download_published_folder(
         return
     if names is None:
         shutil.rmtree(into, ignore_errors=True)
-    files = [into / key[len(prefix) :] for key in wanted]
+    names = [key[len(prefix) :] for key in wanted]
+    download_published_files(project, name, into, names, downloads, subfolder)
+
+
+def download_published_files(
+    project,
+    name: str,
+    into: Path,
+    names: Sequence[str],
+    downloads: int,
+    subfolder: str = "",
+) -> None:
+    """Bring some files of a published folder back to disk, however deep they sit.
+
+    Args:
+        project: The DigitalHub project the folder was logged into.
+        name: The folder, its version added unless shared.
+        into: The directory they land in, laid out as the folder is.
+        names: The files, each by its path inside the folder or its subfolder.
+        downloads: How many files are brought down at once.
+        subfolder: The folder inside it the paths start at, or "" for its top.
+    """
+    client, bucket, prefix = stored_folder_location(project, name, subfolder)
+    files = [into / one for one in names]
     for one in files:
         one.parent.mkdir(parents=True, exist_ok=True)
-    print(f"fetching {name}, {len(wanted):,} files", flush=True)
+    print(f"fetching {name}, {len(names):,} files", flush=True)
+    keys = [prefix + one for one in names]
     with cancellable_pool(ThreadPoolExecutor(downloads)) as fetching:
-        list(
-            fetching.map(client.download_file, repeat(bucket), wanted, map(str, files))
-        )
+        list(fetching.map(client.download_file, repeat(bucket), keys, map(str, files)))

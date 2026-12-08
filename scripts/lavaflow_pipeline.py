@@ -89,7 +89,7 @@ def published_lavaflow_build(
         annotation: Whether every candidate is built, or only the reviewed crops.
 
     Returns:
-        dataset: The published folder, one object per crop.
+        dataset: The published folder, one object per tile.
     """
     settings = configs.read_lavaflow_settings(workers, overrides).build
     store.download_published_folder(project, "selection", store.ARTIFACTS["selection"])

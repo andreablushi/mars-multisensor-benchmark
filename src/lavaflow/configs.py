@@ -5,13 +5,10 @@ from __future__ import annotations
 from collections.abc import Sequence
 from pathlib import Path
 
-from mars_multisensor_dataset.analysis.utils.tile_group import tile_grid
-from mars_multisensor_dataset.building.configs import sharad
-from mars_multisensor_dataset.building.preprocessing.common import store
 from mars_multisensor_dataset.common.config import load_config
 
 from common.paths import CONFIGS_ROOT, VERSION_ROOT
-from lavaflow.models import LavaFlowLabel, LavaFlowSettings
+from lavaflow.models import LavaFlowSettings
 
 LAVAFLOW_ROOT = VERSION_ROOT / "lavaflow"
 CANDIDATES_ROOT = LAVAFLOW_ROOT / "candidates"
@@ -58,17 +55,3 @@ def lavaflow_build_root(annotation: bool) -> Path:
         root: The build's root directory.
     """
     return CANDIDATES_ROOT if annotation else DATASET_ROOT
-
-
-def candidate_crop_path(label: LavaFlowLabel) -> Path:
-    """Return where the build of every lava flow candidate writes one crop.
-
-    Args:
-        label: The candidate crop.
-
-    Returns:
-        path: The crop's file under the candidates' build.
-    """
-    return CANDIDATES_ROOT / store.sample_path(
-        tile_grid().tile_named(label.tile), sharad.LAYOUT.instrument, label.track
-    )

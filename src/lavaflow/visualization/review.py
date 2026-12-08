@@ -7,15 +7,13 @@ from collections.abc import Sequence
 from functools import partial
 from html import escape
 
+import h5py
 import ipywidgets as widgets
 import numpy as np
 from mars_multisensor_dataset.analysis.utils.tile_group import tile_grid
+from mars_multisensor_dataset.building import paths
 from mars_multisensor_dataset.building.configs import sharad
-from mars_multisensor_dataset.building.preprocessing.common import store
-from mars_multisensor_dataset.building.preprocessing.sharad.window import (
-    FEWEST_ROWS,
-    rows_below_atmosphere,
-)
+from mars_multisensor_dataset.building.preprocessing.sharad.window import FEWEST_ROWS
 from mars_multisensor_dataset.visualization import panels
 from mars_multisensor_dataset.visualization.labelled import TileStepper
 from mars_multisensor_dataset.visualization.training_qualitative.preprocessing import (
@@ -25,7 +23,7 @@ from mars_multisensor_dataset.visualization.training_qualitative.preprocessing i
 from matplotlib.figure import Figure
 
 from lavaflow.analysis.artifacts import write_lavaflow_verdicts
-from lavaflow.configs import candidate_crop_path
+from lavaflow.configs import CANDIDATES_ROOT
 from lavaflow.models import LavaFlowLabel
 from lavaflow.visualization import config
 
@@ -102,15 +100,17 @@ def crop_radargram_panel(label: LavaFlowLabel) -> widgets.Widget:
         panel: The two panels rendered, or a note when the crop is not on disk.
     """
     frame = tile_grid().tile_named(label.tile)
-    path = candidate_crop_path(label)
+    path = CANDIDATES_ROOT / paths.tile_path(label.tile)
     if not path.exists():
         return panels.unavailable(config.NOT_BUILT)
-    with np.load(path) as crop:
-        measured = crop[store.MEASURED]
-        power = crop[sharad.LAYOUT.measurement].astype(np.float32)
-        clutter = crop["clutter"].astype(np.float32)
-    below = rows_below_atmosphere(power, measured)
-    rows = slice(below.start, min(below.start + FEWEST_ROWS, below.stop))
+    with h5py.File(path) as tile:
+        crop = tile[paths.observation_group_name(sharad.LAYOUT.instrument, label.track)]
+        measured = crop["measured"][...]
+        power, clutter = (
+            crop[name][...].astype(np.float32) for name in ("values", "clutter")
+        )
+        first = crop.attrs["first_row_below_atmosphere"]
+    rows = slice(first, min(first + FEWEST_ROWS, len(power)))
     shown = (
         np.where(measured, power, np.nan),
         np.where(measured & (clutter > sharad.CLUTTER_FLOOR_DB), clutter, np.nan),
