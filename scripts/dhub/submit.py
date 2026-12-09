@@ -7,6 +7,7 @@ from collections.abc import Collection, Sequence
 import digitalhub as dh
 from hydra.core.global_hydra import GlobalHydra
 from hydra.core.hydra_config import HydraConfig
+from mars_multisensor_dataset.building.preprocessing.ctx import isis
 from omegaconf import DictConfig
 
 from common.paths import REPO_ROOT
@@ -66,7 +67,10 @@ def submit_stage_run(
         profile=asked.profile + ("-shared" if asked.get("shared") else ""),
         resources={"cpu": str(asked.cpu), "mem": asked.memory, "disk": asked.disk},
         secrets=["DHCORE_PERSONAL_ACCESS_TOKEN"],
-        envs=[{"name": "PYTHONPATH", "value": f"{root}:{root}/src:{root}/scripts"}],
+        envs=[
+            {"name": "PYTHONPATH", "value": f"{root}:{root}/src:{root}/scripts"},
+            *(isis.ENVS if asked.get("isis") else []),
+        ],
         parameters={
             "stage": stage,
             "arguments": parameters

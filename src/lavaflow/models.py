@@ -10,6 +10,8 @@ from mars_multisensor_dataset.analysis.selector.models.selection import Selectio
 from mars_multisensor_dataset.building.models.settings import BuildSettings
 from mars_multisensor_dataset.common.maths.box import Boxed
 
+from common.models import ScriptSettings
+
 
 @dataclass(slots=True)
 class LavaFlowRegion(Boxed):
@@ -33,14 +35,20 @@ class LavaFlowRegion(Boxed):
 
 
 @dataclass(slots=True)
-class LavaFlowSettings:
+class LavaFlowSettings(ScriptSettings):
     """The settled choices for listing the reflector crops, and for building them.
 
     Attributes:
+        labels: Whether the script lists the candidate crops alone.
+        annotation: Whether it builds every candidate, rather than the reviewed ones.
+        force: Whether it builds from nothing, rather than fill in what is missing.
         regions: Every region a paper reports reflectors in, by its name.
         build: How the crops are built, over the dataset's own build choices.
     """
 
+    labels: bool
+    annotation: bool
+    force: bool
     regions: dict[str, LavaFlowRegion]
     build: BuildSettings
 

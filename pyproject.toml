@@ -14,6 +14,9 @@ dependencies = [
     "numpy>=2.5.2",
     "tifffile>=2026.8.23",
     "h5py>=3.16.0",
+    "huggingface-hub>=2.4.0",
+    "shapely>=2.1.2",
+    "pillow>=11",
 ]
 
 [tool.uv.sources]
@@ -24,7 +27,7 @@ requires = ["uv_build>=0.10.2,<0.11.0"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-module-name = ["common", "ice_consistency", "lavaflow"]
+module-name = ["common", "ice_consistency", "lavaflow", "mars_bench"]
 
 [dependency-groups]
 dev = [

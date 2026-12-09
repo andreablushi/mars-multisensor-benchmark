@@ -1502,9 +1502,12 @@ source = { editable = "." }
 dependencies = [
     { name = "h5py" },
     { name = "httpx" },
+    { name = "huggingface-hub" },
     { name = "mars-multisensor-dataset" },
     { name = "numpy" },
     { name = "omegaconf" },
+    { name = "pillow" },
+    { name = "shapely" },
     { name = "tifffile" },
 ]
 
@@ -1529,9 +1532,12 @@ notebook = [
 requires-dist = [
     { name = "h5py", specifier = ">=3.16.0" },
     { name = "httpx", specifier = ">=0.28.1" },
+    { name = "huggingface-hub", specifier = ">=2.4.0" },
     { name = "mars-multisensor-dataset", editable = "../mars-multisensor-dataset" },
     { name = "numpy", specifier = ">=2.5.2" },
     { name = "omegaconf", specifier = ">=2.3.1" },
+    { name = "pillow", specifier = ">=11" },
+    { name = "shapely", specifier = ">=2.1.2" },
     { name = "tifffile", specifier = ">=2026.8.23" },
 ]
 

@@ -53,7 +53,7 @@ def published_ice_labels(
 
 @hydra.main(
     config_path="../configs",
-    config_name="scripts/ice_consistency_pipeline",
+    config_name="ice_consistency",
     version_base="1.3",
 )
 def main(composed: DictConfig) -> None:

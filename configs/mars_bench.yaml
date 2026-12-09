@@ -1,0 +1,66 @@
+# The Mars-Bench CTX tasks: every one fetched as published at 6 m, and ConeQuest and DoMars16k rebuilt from CTX as 48 m samples, here or on DigitalHub.
+
+defaults:
+  - digitalhub@digitalhub
+  - override hydra/job_logging: none
+  - override hydra/hydra_logging: none
+  - _self_
+
+hydra:
+  run:
+    dir: .
+  sweep:
+    dir: .
+    subdir: .
+  output_subdir: null
+
+# Whether to submit to DigitalHub instead of running here.
+dh: false
+
+# With dh, the branch, tag, or commit the platform clones.
+ref: main
+
+# Whether the coarser pipeline lays out a source's samples, labels them and picks their CTX, rather than build them.
+labels: false
+
+# The 48 m source the coarser pipeline labels or builds, conequest or domars16k.
+source: conequest
+
+# The tasks fetched as Mars-Bench publishes them, at 6 m.
+finer:
+  # The Hugging Face dataset of every CTX task, by its name.
+  tasks:
+    conequest_seg: Mirali33/mb-conequest_seg
+    conequest_det: Mirali33/mb-conequest_det
+    domars16k: Mirali33/mb-domars16k
+    dust_devil_det: Mirali33/mb-dust_devil_det
+    mmls: Mirali33/mb-mmls
+    change_cls_ctx: Mirali33/mb-change_cls_ctx
+
+# The sources rebuilt from CTX as 48 m samples, with the training build's preprocessing.
+coarser:
+  # The side of every sample in metres: 320 pixels, 20 CTX patches of 16 pixels.
+  side_m: 15360
+
+  # The ConeQuest region annotated whole, the six Hypanis subtiles of Purohit et al. 2024.
+  conequest:
+    # The Hugging Face dataset its metadata is read from.
+    repository: Mirali33/mb-conequest_seg
+    # The region, as ConeQuest's metadata names it.
+    region: Hypanis
+    # The box its subtiles cover, in degrees, longitudes 0 to 360.
+    min_lat: 10.0
+    max_lat: 14.0
+    west_lon: 312.0
+    east_lon: 318.0
+    # The narrowest cone scored, as the diameter of its area: two 48 m pixels.
+    min_cone_diameter_m: 96.0
+    # The share of an image the CTX scans picked for it have to cover.
+    ctx_share: 0.8
+
+  # Where DoMars16k's chips are read from, and the projected scans they were cut from.
+  domars16k:
+    # The Hugging Face dataset its annotation is read from.
+    repository: Mirali33/mb-domars16k
+    # Where ASU serves a projected scan, which the chips' pixel names refer to.
+    projected_url: https://image.mars.asu.edu/stream/{scan}.tiff?image=/mars/images/ctx/{volume}/prj_full/{scan}.tiff

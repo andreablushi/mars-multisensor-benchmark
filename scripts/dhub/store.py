@@ -17,9 +17,11 @@ from mars_multisensor_dataset.common.pool import cancellable_pool
 
 from ice_consistency.configs import ICE_CONSISTENCY_ROOT
 from lavaflow.configs import LAVAFLOW_ROOT
+from mars_bench.configs import MARS_BENCH_ROOT
 
 ICE_CONSISTENCY = "ice-consistency"
 LAVAFLOW = "lavaflow"
+MARS_BENCH = "mars-bench"
 
 ARTIFACTS = {
     "coverage": analysis_paths.COVERAGE_ROOT,
@@ -27,6 +29,7 @@ ARTIFACTS = {
     "labels": analysis_paths.LABELS_ROOT,
     ICE_CONSISTENCY: ICE_CONSISTENCY_ROOT,
     LAVAFLOW: LAVAFLOW_ROOT,
+    MARS_BENCH: MARS_BENCH_ROOT,
 }
 SHARED = ("coverage",)
 

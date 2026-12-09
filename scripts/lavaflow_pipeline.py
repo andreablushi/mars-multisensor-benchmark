@@ -116,7 +116,7 @@ def published_lavaflow_build(
 
 @hydra.main(
     config_path="../configs",
-    config_name="scripts/lavaflow_pipeline",
+    config_name="lavaflow",
     version_base="1.3",
 )
 def main(composed: DictConfig) -> None:

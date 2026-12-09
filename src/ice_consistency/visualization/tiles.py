@@ -2,16 +2,15 @@
 
 from __future__ import annotations
 
-from collections import Counter
 from collections.abc import Sequence
 from functools import partial
 
 import ipywidgets as widgets
 import numpy as np
-from mars_multisensor_dataset.visualization import mosaic, panels
+from mars_multisensor_dataset.visualization import mosaic
 from mars_multisensor_dataset.visualization.config import MARS_PIXELS
-from matplotlib.lines import Line2D
 
+from common.maps import category_map_image
 from ice_consistency.models import IceLabel
 from ice_consistency.visualization import config
 
@@ -55,34 +54,13 @@ def ice_category_map_image(labels: Sequence[IceLabel], image: bytes) -> widgets.
     Returns:
         map: The map, rendered.
     """
-    figure, axis = mosaic.mars_board(image, f"{len(labels):,} tiles labelled")
-    colours = panels.colours(list(config.CATEGORIES))
     categories = np.array([ice_category_of_tile(label) for label in labels])
     lon = np.array([label.centre_lon for label in labels])
     lat = np.array([label.centre_lat for label in labels])
-    counts = Counter(categories)
-    for name, colour in colours.items():
+    groups = {}
+    for name in config.CATEGORIES:
         held = categories == name
-        axis.scatter(
-            lon[held],
-            lat[held],
-            s=config.TILE_MARKER,
-            color=colour,
-            linewidth=0,
-            transform=mosaic.LONLAT,
-        )
-    panels.key_beside(
-        figure,
-        [
-            Line2D(
-                [],
-                [],
-                marker="o",
-                linestyle="",
-                color=colour,
-                label=f"{name} ({counts[name]:,})",
-            )
-            for name, colour in colours.items()
-        ],
+        groups[f"{name} ({held.sum():,})"] = (lon[held], lat[held])
+    return category_map_image(
+        image, f"{len(labels):,} tiles labelled", groups, config.TILE_MARKER
     )
-    return panels.rendered(figure)

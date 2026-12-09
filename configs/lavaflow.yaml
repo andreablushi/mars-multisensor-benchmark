@@ -1,8 +1,36 @@
 # The buried lava flow reflectors SHARAD papers report, looked for crop by crop, and the build of those crops.
 
 defaults:
+  - digitalhub@digitalhub
   - building@build
+  - override hydra/job_logging: none
+  - override hydra/hydra_logging: none
   - _self_
+
+hydra:
+  run:
+    dir: .
+  sweep:
+    dir: .
+    subdir: .
+  output_subdir: null
+  searchpath:
+    - file://${dataset_configs_root:}
+
+# Whether to submit to DigitalHub instead of running here.
+dh: false
+
+# With dh, the branch, tag, or commit the platform clones.
+ref: main
+
+# Whether to list the candidate crops alone, from the coverage on disk.
+labels: false
+
+# Whether to build every candidate crop to review, rather than the reviewed ones.
+annotation: false
+
+# Whether to build the dataset again from nothing, rather than fill in what the last build left missing.
+force: false
 
 # Every region a paper reports reflectors in, its box in degrees and the tracks it names.
 regions:
