@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import csv
 import io
-import math
 import re
 import time
 
@@ -28,13 +27,17 @@ from mars_multisensor_dataset.common.fetch.http import (
     transport_failure,
 )
 from mars_multisensor_dataset.common.maths import geodesy
+from pyproj import Proj
 
 from mars_bench.coarser.domars.configs import (
     ANNOTATION_NAME,
     CHIP_NAME,
     CHIP_PIXELS,
     DOMARS_ROOT,
+    EQUIRECTANGULAR,
     HEADER_BYTES,
+    POLAR_KEY,
+    POLAR_STEREOGRAPHIC,
     VOLUME,
 )
 from mars_bench.coarser.domars.models import DoMarsLabel, DoMarsSettings
@@ -106,22 +109,23 @@ def located_domars_chips(settings: DoMarsSettings) -> list[DoMarsLabel]:
             )
             scale = frame["ModelPixelScale"][0]
             x0, y0 = frame["ModelTiepoint"][3:5]
-            radius = frame["GeogSemiMajorAxisGeoKey"]
-            stretch = math.cos(math.radians(frame["ProjStdParallel1GeoKey"]))
+            projection = Proj(
+                (POLAR_STEREOGRAPHIC if POLAR_KEY in frame else EQUIRECTANGULAR).format(
+                    **frame
+                )
+            )
             for row, match in by_scan[scan]:
-                x = x0 + (int(match["x"]) + 0.5) * scale
-                y = y0 - (int(match["y"]) + 0.5) * scale
+                lon, lat = projection(
+                    x0 + (int(match["x"]) + 0.5) * scale,
+                    y0 - (int(match["y"]) + 0.5) * scale,
+                    inverse=True,
+                )
                 chips.append(
                     DoMarsLabel(
                         sample=row["file_id"].rsplit(".", 1)[0],
                         pdsid=scan,
-                        centre_lon=float(
-                            geodesy.normalise_longitude(
-                                frame["ProjCenterLongGeoKey"]
-                                + math.degrees(x / (radius * stretch))
-                            )
-                        ),
-                        centre_lat=math.degrees(y / radius),
+                        centre_lon=float(geodesy.normalise_longitude(lon)),
+                        centre_lat=lat,
                         side_m=CHIP_PIXELS * scale,
                         landform=row["feature_name"],
                         label=int(row["label"]),

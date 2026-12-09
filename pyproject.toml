@@ -17,6 +17,7 @@ dependencies = [
     "huggingface-hub>=2.4.0",
     "shapely>=2.1.2",
     "pillow>=11",
+    "pyproj>=3.8.0",
 ]
 
 [tool.uv.sources]

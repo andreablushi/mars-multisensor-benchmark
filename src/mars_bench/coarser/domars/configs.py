@@ -19,3 +19,12 @@ CHIP_NAME = re.compile(r"^(?P<scan>.+)_CX(?P<x>\d+)_CY(?P<y>\d+)\.\w+$")
 CHIP_PIXELS = 200
 VOLUME = re.compile(r"/(mrox_\d+)/")
 HEADER_BYTES = 1 << 20
+POLAR_KEY = "ProjNatOriginLatGeoKey"
+EQUIRECTANGULAR = (
+    "+proj=eqc +lat_ts={ProjStdParallel1GeoKey} +lon_0={ProjCenterLongGeoKey}"
+    " +R={GeogSemiMajorAxisGeoKey}"
+)
+POLAR_STEREOGRAPHIC = (
+    "+proj=stere +lat_0={ProjNatOriginLatGeoKey}"
+    " +lon_0={ProjStraightVertPoleLongGeoKey} +k_0=1 +R={GeogSemiMajorAxisGeoKey}"
+)

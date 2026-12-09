@@ -1507,6 +1507,7 @@ dependencies = [
     { name = "numpy" },
     { name = "omegaconf" },
     { name = "pillow" },
+    { name = "pyproj" },
     { name = "shapely" },
     { name = "tifffile" },
 ]
@@ -1537,6 +1538,7 @@ requires-dist = [
     { name = "numpy", specifier = ">=2.5.2" },
     { name = "omegaconf", specifier = ">=2.3.1" },
     { name = "pillow", specifier = ">=11" },
+    { name = "pyproj", specifier = ">=3.8.0" },
     { name = "shapely", specifier = ">=2.1.2" },
     { name = "tifffile", specifier = ">=2026.8.23" },
 ]
