@@ -6,6 +6,7 @@ import csv
 import io
 import math
 import re
+import time
 
 import httpx
 import tifffile
@@ -14,7 +15,18 @@ from mars_multisensor_dataset.building.download.archive import (
     file_fields,
     query_products,
 )
-from mars_multisensor_dataset.common.fetch.http import REQUEST_TIMEOUT, TLS_CONTEXT
+from mars_multisensor_dataset.common.fetch.http import (
+    QUERY_DEADLINE,
+    REQUEST_TIMEOUT,
+    STREAM_RETRIES,
+    TLS_CONTEXT,
+    FetchError,
+    attempts,
+    gave_up,
+    retry_error,
+    throttle,
+    transport_failure,
+)
 from mars_multisensor_dataset.common.maths import geodesy
 
 from mars_bench.coarser.domars.configs import (
@@ -27,6 +39,41 @@ from mars_bench.coarser.domars.configs import (
 )
 from mars_bench.coarser.domars.models import DoMarsLabel, DoMarsSettings
 from mars_bench.fetch import downloaded_task_file
+
+
+def projected_scan_frame(url: str, client: httpx.Client) -> dict:
+    """Return the GeoTIFF keys of a projected scan, read off the start of its file.
+
+    Args:
+        url: Where ASU serves the scan, which ignores byte ranges.
+        client: The client whose connections to reuse.
+
+    Returns:
+        frame: The scan's GeoTIFF keys, its pixel scale and tie point among them.
+
+    Raises:
+        FetchError: When every attempt fails, or past the query deadline.
+    """
+    host = httpx.URL(url).host
+    archive = throttle(host)
+    started = time.monotonic()
+    last: Exception = FetchError("no attempt was made")
+    for _ in attempts(archive, started + QUERY_DEADLINE, STREAM_RETRIES):
+        head = bytearray()
+        try:
+            with client.stream("GET", url) as reply:
+                if retry := retry_error(reply.status_code, url, archive):
+                    last = retry
+                    continue
+                for chunk in reply.iter_bytes():
+                    head += chunk
+                    if len(head) >= HEADER_BYTES:
+                        break
+        except httpx.HTTPError as error:
+            last = transport_failure(error, host, archive)
+            continue
+        return tifffile.TiffFile(io.BytesIO(bytes(head))).geotiff_metadata
+    raise gave_up(host, started, last)
 
 
 def located_domars_chips(settings: DoMarsSettings) -> list[DoMarsLabel]:
@@ -54,16 +101,9 @@ def located_domars_chips(settings: DoMarsSettings) -> list[DoMarsLabel]:
                 client, productid=scan, **ctx.ODE, pt=ctx.PRODUCT_TYPE
             )[0]
             volume = VOLUME.search(next(iter(file_fields(entry).values()))).group(1)
-            head = bytearray()
-            with client.stream(
-                "GET", settings.projected_url.format(scan=scan, volume=volume)
-            ) as reply:
-                reply.raise_for_status()
-                for chunk in reply.iter_bytes():
-                    head += chunk
-                    if len(head) >= HEADER_BYTES:
-                        break
-            frame = tifffile.TiffFile(io.BytesIO(bytes(head))).geotiff_metadata
+            frame = projected_scan_frame(
+                settings.projected_url.format(scan=scan, volume=volume), client
+            )
             scale = frame["ModelPixelScale"][0]
             x0, y0 = frame["ModelTiepoint"][3:5]
             radius = frame["GeogSemiMajorAxisGeoKey"]

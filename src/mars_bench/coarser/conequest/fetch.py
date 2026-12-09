@@ -38,12 +38,13 @@ def merged_cone_outlines(settings: ConeQuestSettings) -> list[shapely.Polygon]:
         settings: The region, and the dataset its metadata is read from.
 
     Returns:
-        outlines: One outline per cone, longitudes -180 to 180.
+        outlines: One outline per cone, longitudes -180 to 180, every outline no fix
+            gives an area left out.
     """
     path = downloaded_task_file(settings.repository, METADATA_NAME, CONEQUEST_ROOT)
     csv.field_size_limit(sys.maxsize)
     step = PATCH_PIXELS * MOSAIC_PIXEL_DEG
-    pieces, patches = [], 0
+    pieces, patches, unreadable = [], 0, 0
     with path.open(newline="") as handle:
         for row in csv.DictReader(handle):
             outlines = ast.literal_eval(row[OUTLINES_COLUMN])
@@ -52,20 +53,21 @@ def merged_cone_outlines(settings: ConeQuestSettings) -> list[shapely.Polygon]:
             patches += 1
             index = int(PATCH_INDEX.search(row[PATCH_COLUMN]).group(1))
             column, line = divmod(index, PATCHES_PER_COLUMN)
+            parsed = [shapely.from_wkt(one, on_invalid="fix") for one in outlines]
+            unreadable += parsed.count(None)
             pieces.extend(
                 shapely.affinity.translate(
-                    shapely.make_valid(shapely.from_wkt(one, on_invalid="fix")),
-                    column * step,
-                    -line * step,
+                    shapely.make_valid(one), column * step, -line * step
                 )
-                for one in outlines
+                for one in parsed
+                if one is not None
             )
     gap = MOSAIC_PIXEL_DEG * 0.6
     merged = shapely.union_all([one.buffer(gap) for one in pieces]).buffer(-gap)
     cones = [one for one in shapely.get_parts(merged) if one.geom_type == "Polygon"]
     print(
         f"conequest: {len(cones)} cones from {len(pieces)} outlines"
-        f" on {patches} patches",
+        f" on {patches} patches, {unreadable} outlines without area skipped",
         flush=True,
     )
     return cones
