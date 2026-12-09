@@ -14,6 +14,7 @@ from mars_multisensor_dataset.analysis.config import analysis_settings
 from mars_multisensor_dataset.analysis.metadata.fetchers.products import every_product
 from mars_multisensor_dataset.building.configs import ctx
 from mars_multisensor_dataset.common.fetch import ode
+from mars_multisensor_dataset.common.fetch.http import REQUEST_TIMEOUT, TLS_CONTEXT
 
 from mars_bench.coarser.conequest.configs import (
     CONEQUEST_ROOT,
@@ -93,7 +94,7 @@ def covering_ctx_scans(
         "easternlon": str(settings.east_lon),
         "loc": "f",
     }
-    with httpx.Client() as client:
+    with httpx.Client(verify=TLS_CONTEXT, timeout=REQUEST_TIMEOUT) as client:
         products = every_product(client, params, "opm")
     night = analysis_settings().criteria.solar_zenith[ctx.LAYOUT.instrument]
     lit = [

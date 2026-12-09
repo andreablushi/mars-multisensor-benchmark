@@ -14,6 +14,7 @@ from mars_multisensor_dataset.building.download.archive import (
     file_fields,
     query_products,
 )
+from mars_multisensor_dataset.common.fetch.http import REQUEST_TIMEOUT, TLS_CONTEXT
 from mars_multisensor_dataset.common.maths import geodesy
 
 from mars_bench.coarser.domars.configs import (
@@ -45,7 +46,9 @@ def located_domars_chips(settings: DoMarsSettings) -> list[DoMarsLabel]:
         match = CHIP_NAME.match(row["file_id"])
         by_scan.setdefault(match["scan"], []).append((row, match))
     chips = []
-    with httpx.Client(follow_redirects=True) as client:
+    with httpx.Client(
+        follow_redirects=True, verify=TLS_CONTEXT, timeout=REQUEST_TIMEOUT
+    ) as client:
         for scan in sorted(by_scan):
             entry = query_products(
                 client, productid=scan, **ctx.ODE, pt=ctx.PRODUCT_TYPE
