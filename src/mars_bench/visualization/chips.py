@@ -26,7 +26,7 @@ def domars_chip_widget(
     """Step through every DoMars16k chip, landform by landform.
 
     Args:
-        root: The build's root, holding a file per scan.
+        root: The build's root, holding a file per CTX observation.
         samples: Every chip's sample.
         labels: Every chip's landform and ground.
         side_m: The side of every sample in metres.
@@ -62,7 +62,7 @@ class DoMarsChipStepper(TileStepper):
 
         Args:
             ranked: The chips of every landform, in the order stepped.
-            root: The build's root, holding a file per scan.
+            root: The build's root, holding a file per CTX observation.
             samples: Every chip's sample, by its name.
             side_m: The side of every sample in metres.
         """
@@ -97,7 +97,7 @@ def domars_chip_panel(
     """Draw one chip's 48 m sample, the chip's own ground framed in its middle.
 
     Args:
-        root: The build's root, holding a file per scan.
+        root: The build's root, holding a file per CTX observation.
         sample: The chip's sample.
         label: The chip's landform and ground.
         side_m: The sample's side in metres.
@@ -107,8 +107,7 @@ def domars_chip_panel(
     """
     figure = Figure(figsize=config.CHIP_FIGURE_SIZE, layout="constrained")
     axis = figure.subplots()
-    scan = shown_sample(axis, root, sample, side_m)
-    if scan is None:
+    if shown_sample(axis, root, sample, side_m) is None:
         return panels.unavailable(config.NOT_BUILT)
     half = label.side_m / 2
     axis.add_patch(

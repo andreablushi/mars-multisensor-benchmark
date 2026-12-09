@@ -7,7 +7,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from common.models import ScriptSettings
-from mars_bench.coarser.models import CoarserSettings
+from mars_bench.coarser.models import CoarserSettings, CoarserSource
 from mars_bench.finer.models import FinerSettings
 
 
@@ -17,13 +17,13 @@ class MarsBenchSettings(ScriptSettings):
 
     Attributes:
         labels: Whether the coarser script labels a source, rather than build it.
-        source: The 48 m source labelled or built, conequest or domars16k.
+        source: The 48 m source labelled or built.
         finer: The tasks fetched as Mars-Bench publishes them.
         coarser: How the 48 m samples are laid out and labelled.
     """
 
     labels: bool
-    source: str
+    source: CoarserSource
     finer: FinerSettings
     coarser: CoarserSettings
 

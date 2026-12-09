@@ -31,7 +31,7 @@ def cone_image_widget(
     """Step through every ConeQuest image, those with cones first offered.
 
     Args:
-        root: The build's root, holding a file per scan.
+        root: The build's root, holding a file per CTX observation.
         samples: Every image.
         segmentation: The cone outlines of every image holding any.
         detection: The cone boxes of every image holding any.
@@ -76,7 +76,7 @@ class ConeImageStepper(TileStepper):
 
         Args:
             ranked: The images with cones and those without, in the order stepped.
-            root: The build's root, holding a file per scan.
+            root: The build's root, holding a file per CTX observation.
             outlines: The cone outlines of every image holding any, by its name.
             boxes: The cone boxes of every image holding any, by its name.
             side_m: The side of every image in metres.
@@ -124,7 +124,7 @@ def cone_image_panel(
     """Draw one image beside itself, its cones outlined and then boxed.
 
     Args:
-        root: The build's root, holding a file per scan.
+        root: The build's root, holding a file per CTX observation.
         sample: The image.
         outline: Its cone outlines, or None when it holds no cone.
         box: Its cone boxes, or None when it holds no cone.
@@ -136,13 +136,13 @@ def cone_image_panel(
     figure = Figure(figsize=config.FIGURE_SIZE, layout="constrained")
     axes = figure.subplots(1, 2)
     for axis, task in zip(axes, config.TASKS, strict=True):
-        scan = shown_sample(axis, root, sample, side_m)
-        if scan is None:
+        pdsid = shown_sample(axis, root, sample, side_m)
+        if pdsid is None:
             return panels.unavailable(config.NOT_BUILT)
         panels.titled(axis, task)
     figure.suptitle(
         f"{sample.sample}, {sample.centre_lat:.2f}° N {sample.centre_lon:.2f}° E,"
-        f" {scan}",
+        f" {pdsid}",
         fontsize=14,
     )
     if outline is not None:

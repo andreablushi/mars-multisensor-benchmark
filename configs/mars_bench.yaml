@@ -55,12 +55,12 @@ coarser:
     east_lon: 318.0
     # The narrowest cone scored, as the diameter of its area: two 48 m pixels.
     min_cone_diameter_m: 96.0
-    # The share of an image the CTX scans picked for it have to cover.
+    # The share of an image its CTX observations have to cover.
     ctx_share: 0.8
 
-  # Where DoMars16k's chips are read from, and the projected scans they were cut from.
+  # Where DoMars16k's chips are read from, and the projected CTX observations they were cut from.
   domars16k:
     # The Hugging Face dataset its annotation is read from.
     repository: Mirali33/mb-domars16k
-    # Where ASU serves a projected scan, which the chips' pixel names refer to.
-    projected_url: https://image.mars.asu.edu/stream/{scan}.tiff?image=/mars/images/ctx/{volume}/prj_full/{scan}.tiff
+    # Where ASU serves a projected CTX observation, which the chips' pixel names refer to.
+    projected_url: https://image.mars.asu.edu/stream/{pdsid}.tiff?image=/mars/images/ctx/{volume}/prj_full/{pdsid}.tiff

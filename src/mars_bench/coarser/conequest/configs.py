@@ -11,9 +11,9 @@ from mars_bench.coarser.conequest.models import (
     ConeSegmentationLabel,
 )
 from mars_bench.coarser.configs import COARSER_ROOT
+from mars_bench.coarser.models import CoarserSource
 
-CONEQUEST = "conequest"
-CONEQUEST_ROOT = COARSER_ROOT / CONEQUEST
+CONEQUEST_ROOT = COARSER_ROOT / CoarserSource.conequest
 SEGMENTATION_NAME = "conequest_seg_labels.parquet"
 DETECTION_NAME = "conequest_det_labels.parquet"
 SEGMENTATION = parquet.schema_of(ConeSegmentationLabel)

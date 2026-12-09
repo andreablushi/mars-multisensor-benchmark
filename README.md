@@ -33,7 +33,7 @@ uv run python scripts/mars_bench_coarser_pipeline.py source=conequest dh=true  #
 | --- | --- | --- |
 | `labels=true` | `lavaflow_pipeline.py` | list the candidate crops alone, from the dataset's coverage |
 | `annotation=true` | `lavaflow_pipeline.py` | build every candidate crop, rather than the reviewed ones |
-| `labels=true` | `mars_bench_coarser_pipeline.py` | lay out a source's samples, label them and pick their CTX scans, rather than build them |
+| `labels=true` | `mars_bench_coarser_pipeline.py` | lay out a source's samples, label them and pick their CTX observations, rather than build them |
 | `source=<name>` | `mars_bench_coarser_pipeline.py` | the 48 m source, `conequest` or `domars16k` |
 | `force=true` | ice and lava flow pipelines | fetch the SWIM maps again, or build from nothing |
 | `dh=true` | every pipeline | submit to DigitalHub instead of running here |
@@ -61,7 +61,7 @@ One artifact per part, under the dataset version, mirrored under `data/<version>
 | --- | --- |
 | `<version>-ice-consistency` | `maps.zip`, `radar.zip`, `ice_labels.parquet` of every grid tile, `evaluation/ice_labels.parquet` of every evaluation box |
 | `<version>-lavaflow` | `lavaflow_labels.parquet` (the candidates), `verdicts_lavaflow.json`, `candidates/` and `dataset/` (the two SHARAD builds, each with its own `lavaflow_labels.parquet`) |
-| `<version>-mars-bench` | `finer/<task>` (every task as published, partition and few-shot copies left out), `coarser/<source>` (`samples.parquet`, the labels, and `dataset/` with one HDF5 file per CTX scan) |
+| `<version>-mars-bench` | `finer/<task>` (every task as published, partition and few-shot copies left out), `coarser/<source>` (`samples.parquet`, the labels, and `dataset/` with one HDF5 file per CTX observation) |
 
 ```bash
 ./scripts/dh_download.sh                       # ice-consistency and the lava flow labels

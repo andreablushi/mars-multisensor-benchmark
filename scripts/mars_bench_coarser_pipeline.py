@@ -13,27 +13,28 @@ from mars_multisensor_dataset.building.preprocessing.ctx.isis import install_isi
 from omegaconf import DictConfig
 
 from mars_bench.coarser.building.build import build_coarser_dataset
-from mars_bench.coarser.conequest.configs import CONEQUEST
-from mars_bench.coarser.conequest.labels import write_conequest_labels
+from mars_bench.coarser.conequest.labels import label_conequest
 from mars_bench.coarser.configs import COARSER_ROOT, DATASET_FOLDER, SAMPLES_NAME
-from mars_bench.coarser.domars.labels import write_domars_labels
+from mars_bench.coarser.domars.labels import label_domars16k
+from mars_bench.coarser.models import CoarserSource
 from mars_bench.configs import MARS_BENCH_ROOT, read_mars_bench_settings
 
 SWITCHES = ("labels", "source", "dh", "ref")
 
 
 def write_coarser_labels(source: str, overrides: Sequence[str] = ()) -> None:
-    """Lay out one source's samples, label them and pick their CTX scans.
+    """Lay out one source's samples, label them and pick their CTX observations.
 
     Args:
         source: The source labelled, conequest or domars16k.
         overrides: Hydra overrides of the Mars-Bench config file.
     """
     settings = read_mars_bench_settings(overrides).coarser
-    if source == CONEQUEST:
-        write_conequest_labels(settings.conequest, settings.side_m)
-    else:
-        write_domars_labels(settings.domars16k)
+    match CoarserSource(source):
+        case CoarserSource.conequest:
+            label_conequest(settings.conequest, settings.side_m)
+        case CoarserSource.domars16k:
+            label_domars16k(settings.domars16k)
 
 
 def build_coarser(
@@ -44,10 +45,10 @@ def build_coarser(
     Args:
         source: The source built, conequest or domars16k.
         overrides: Hydra overrides of the Mars-Bench config file.
-        workers: How many scans are built at once, or None for the dataset's.
+        workers: How many CTX observations are built at once, or None for the dataset's.
 
     Returns:
-        code: A process exit code, non zero when a scan failed.
+        code: A process exit code, non zero when an observation failed.
     """
     side_m = read_mars_bench_settings(overrides).coarser.side_m
     return build_coarser_dataset(COARSER_ROOT / source, side_m, workers)
@@ -55,7 +56,10 @@ def build_coarser(
 
 @handler(outputs=[store.MARS_BENCH])
 def published_coarser_labels(
-    project, workers: int | None = None, overrides=(), source: str = CONEQUEST
+    project,
+    workers: int | None = None,
+    overrides=(),
+    source: str = CoarserSource.conequest,
 ):
     """Label one source on DigitalHub, and publish its samples and labels.
 
@@ -80,21 +84,24 @@ def published_coarser_labels(
 
 @handler(outputs=[store.MARS_BENCH])
 def published_coarser_build(
-    project, workers: int | None = None, overrides=(), source: str = CONEQUEST
+    project,
+    workers: int | None = None,
+    overrides=(),
+    source: str = CoarserSource.conequest,
 ):
     """Build one source's samples from CTX on DigitalHub, and publish them.
 
     Args:
         project: The DigitalHub project the folder is logged into.
-        workers: How many scans are built at once, as the job was sized.
+        workers: How many CTX observations are built at once, as the job was sized.
         overrides: Hydra overrides of the Mars-Bench config file.
         source: The source built, conequest or domars16k.
 
     Returns:
-        mars_bench: The folder holding the source's samples, a file per scan.
+        mars_bench: The folder holding the source's samples, a file per CTX observation.
 
     Raises:
-        RuntimeError: When a scan failed, once what finished is published.
+        RuntimeError: When an observation failed, once what finished is published.
     """
     if "ISISROOT" in os.environ:
         install_isis()
@@ -114,7 +121,9 @@ def published_coarser_build(
         sorted((root / DATASET_FOLDER).iterdir()),
     )
     if failed:
-        raise RuntimeError("some scans failed; what was published holds the rest")
+        raise RuntimeError(
+            "some observations failed; what was published holds the rest"
+        )
     return published
 
 
@@ -126,8 +135,10 @@ def main(composed: DictConfig) -> None:
         composed: The Mars-Bench config, the platform's under `digitalhub`.
 
     Raises:
-        SystemExit: With the build's exit code, when a scan failed.
+        SystemExit: With the build's exit code, when an observation failed.
+        ValueError: When the source is none of the 48 m ones.
     """
+    source = CoarserSource(composed.source)
     overrides = submit.command_line_stage_overrides(SWITCHES)
     if composed.labels and composed.dh:
         submit.submit_stage_run(
@@ -135,19 +146,19 @@ def main(composed: DictConfig) -> None:
             composed.ref,
             composed.digitalhub,
             overrides,
-            source=composed.source,
+            source=source,
         )
     elif composed.labels:
-        write_coarser_labels(composed.source, overrides)
+        write_coarser_labels(source, overrides)
     elif composed.dh:
         submit.submit_stage_run(
             "build_mars_bench",
             composed.ref,
             composed.digitalhub,
             overrides,
-            source=composed.source,
+            source=source,
         )
-    elif code := build_coarser(composed.source, overrides):
+    elif code := build_coarser(source, overrides):
         raise SystemExit(code)
 
 

@@ -1,13 +1,10 @@
-"""One 48 m sample cut from a calibrated CTX scan, on a square grid of its own."""
+"""One sample cut from a calibrated CTX observation, projected square at 6 m."""
 
 from __future__ import annotations
 
 import numpy as np
 import tifffile
 from mars_multisensor_dataset.building.configs import ctx
-from mars_multisensor_dataset.building.preprocessing.common.models.position import (
-    split_blocks,
-)
 from mars_multisensor_dataset.building.preprocessing.ctx.isis import (
     export_image,
     run_isis,
@@ -16,14 +13,10 @@ from mars_multisensor_dataset.building.preprocessing.ctx.models.observation impo
     CtxObservation,
 )
 from mars_multisensor_dataset.building.preprocessing.ctx.models.sample import BLANK
-from mars_multisensor_dataset.building.preprocessing.ctx.normalize import (
-    normalized_pixels,
-)
-from mars_multisensor_dataset.building.preprocessing.ctx.pool import WITHIN
 from mars_multisensor_dataset.common.maths.geodesy import HALF_TURN, TURN
 
 from mars_bench.coarser.models import CoarserSample
-from mars_bench.coarser.project import square_half_spans_deg
+from mars_bench.coarser.square import square_half_spans_deg
 
 SQUARE_MAP = """Group = Mapping
   ProjectionName = Equirectangular
@@ -35,20 +28,19 @@ End
 """
 
 
-def projected_sample(
+def projected_sample_counts(
     observation: CtxObservation, sample: CoarserSample, side_m: float
-) -> tuple[np.ndarray, np.ndarray]:
-    """Return one sample of a scan, projected square at 6 m and averaged to 48 m.
+) -> np.ndarray:
+    """Return one sample of an observation, projected square at 6 m.
 
     Args:
-        observation: The calibrated scan, which says where its lines fall.
+        observation: The calibrated observation, which says where its lines fall.
         sample: The sample, a square of ground around its centre.
         side_m: The sample's side in metres.
 
     Returns:
-        values: The clipped and standardised brightness, zero where nothing was
-            measured, rows from the north. (N, N)
-        measured: Whether each stored pixel holds any measured one. (N, N)
+        counts: The calibrated counts, blank where nothing was measured, rows from
+            the north. (N, N)
 
     Raises:
         RuntimeError: When an ISIS application fails.
@@ -108,10 +100,4 @@ def projected_sample(
     pixels = np.full((side, side), BLANK, counts.dtype)
     held = counts[:side, :side]
     pixels[: held.shape[0], : held.shape[1]] = held
-    measured = pixels != BLANK
-    standardised = normalized_pixels(pixels, measured, observation.statistics)
-    count = split_blocks(measured, observation.pool).sum(axis=WITHIN, dtype=np.float32)
-    values = split_blocks(standardised, observation.pool).sum(axis=WITHIN) / np.maximum(
-        count, 1
-    )
-    return values.astype(np.float16), count > 0
+    return pixels

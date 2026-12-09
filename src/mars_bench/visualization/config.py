@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+from mars_bench.coarser.models import CoarserSource
+
 SAMPLE_MARKER = 4.0
-SOURCES = {"conequest": "ConeQuest images", "domars16k": "DoMars16k chips"}
+SOURCES = {
+    CoarserSource.conequest: "ConeQuest images",
+    CoarserSource.domars16k: "DoMars16k chips",
+}
 WITH_CONES = "with cones"
 WITHOUT_CONES = "without cones"
 RESOLVED = "#ffd400"

@@ -19,7 +19,7 @@ class ConeQuestSettings(Boxed):
         west_lon: The westernmost longitude of its subtiles in degrees, 0 to 360.
         east_lon: The easternmost longitude of its subtiles in degrees, 0 to 360.
         min_cone_diameter_m: The narrowest cone scored, as the diameter of its area.
-        ctx_share: The share of an image the CTX scans picked for it have to cover.
+        ctx_share: The share of an image its CTX observations have to cover.
     """
 
     repository: str

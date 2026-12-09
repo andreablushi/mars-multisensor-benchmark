@@ -1,1 +1,1 @@
-"""The 48 m samples built from CTX: every scan calibrated once, its samples cut."""
+"""The 48 m samples built from CTX: each CTX observation calibrated once."""

@@ -13,7 +13,7 @@ from mars_multisensor_dataset.visualization.config import MARS_PIXELS
 from matplotlib.axes import Axes
 
 from common.maps import category_map_image
-from mars_bench.coarser.building.write import read_sample_observations
+from mars_bench.coarser.building.artifacts import read_sample_observations
 from mars_bench.coarser.models import CoarserSample
 from mars_bench.visualization import config
 
@@ -65,18 +65,20 @@ def shown_sample(
 
     Args:
         axis: The axis it is drawn on.
-        root: The build's root, holding a file per scan.
-        sample: The sample drawn, as its first scan that measured any of it saw it.
+        root: The build's root, holding a file per CTX observation.
+        sample: The sample drawn, as the first observation measuring any of it saw it.
         side_m: The sample's side in metres.
 
     Returns:
-        scan: The scan drawn, or None when no scan of the sample is on disk.
+        pdsid: The observation drawn, or None when none of the sample's is on disk.
     """
     observations = read_sample_observations(root, sample)
     if not observations:
         return None
-    scan, (values, measured) = next(iter(observations.items()))
-    shown = np.where(measured, values.astype(np.float32), np.nan)
+    pdsid, observation = next(iter(observations.items()))
+    shown = np.where(
+        observation.measured, observation.values.astype(np.float32), np.nan
+    )
     low, high = np.nanpercentile(shown, config.STRETCH)
     half = side_m / 2
     axis.imshow(
@@ -91,4 +93,4 @@ def shown_sample(
     axis.set_ylim(-half, half)
     axis.set_xlabel("East of centre (m)")
     axis.set_ylabel("North of centre (m)")
-    return scan
+    return pdsid
