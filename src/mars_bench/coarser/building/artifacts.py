@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from dataclasses import fields
 from pathlib import Path
 
 import h5py
+from mars_multisensor_dataset.building.metadata.acquisition_info import (
+    AcquisitionInfo,
+)
 from mars_multisensor_dataset.common.disk.files import atomic_path
 
 from mars_bench.coarser.configs import observation_samples_path
@@ -35,6 +39,7 @@ def write_observation_samples(
                 centre_lon=sample.centre_lon,
                 centre_lat=sample.centre_lat,
                 pixel_m=observation.pixel_m,
+                **observation.acquisition,
             )
 
 
@@ -60,7 +65,14 @@ def read_sample_observations(
             if sample.sample in handle:
                 group = handle[sample.sample]
                 observations[pdsid] = SampleObservation(
-                    group["values"][()], group["measured"][()], group.attrs["pixel_m"]
+                    group["values"][()],
+                    group["measured"][()],
+                    group.attrs["pixel_m"],
+                    {
+                        one.name: float(group.attrs[one.name])
+                        for one in fields(AcquisitionInfo)
+                        if one.name in group.attrs
+                    },
                 )
     return observations
 
@@ -74,7 +86,8 @@ def gap_filled_sample_observation(
         observations: The sample's observations, widest first, as read back.
 
     Returns:
-        observation: The first observation, its unmeasured pixels taken from the next.
+        observation: The first observation, its unmeasured pixels taken from the next,
+            its angles its own.
     """
     first, *rest = observations.values()
     values, measured = first.values.copy(), first.measured.copy()
@@ -82,4 +95,4 @@ def gap_filled_sample_observation(
         filled = one.measured & ~measured
         values[filled] = one.values[filled]
         measured |= one.measured
-    return SampleObservation(values, measured, first.pixel_m)
+    return SampleObservation(values, measured, first.pixel_m, first.acquisition)

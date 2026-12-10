@@ -59,8 +59,11 @@ class SampleObservation:
             measured, rows from the north. (N, N)
         measured: Whether each stored pixel holds any measured one. (N, N)
         pixel_m: The ground side of one stored pixel, in metres.
+        acquisition: What it was taken under, by the dataset's `AcquisitionInfo` field
+            names, those its label lacks left out.
     """
 
     values: np.ndarray
     measured: np.ndarray
     pixel_m: float
+    acquisition: dict[str, float]

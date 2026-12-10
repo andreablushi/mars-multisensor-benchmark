@@ -7,6 +7,9 @@ from collections.abc import Sequence
 
 import numpy as np
 from mars_multisensor_dataset.building.configs import ctx
+from mars_multisensor_dataset.building.metadata.acquisition_info import (
+    label_acquisition,
+)
 from mars_multisensor_dataset.building.models.settings import Preprocessing
 from mars_multisensor_dataset.building.preprocessing.common.models.position import (
     split_blocks,
@@ -24,17 +27,18 @@ from mars_multisensor_dataset.building.preprocessing.ctx.pool import (
 )
 from mars_multisensor_dataset.building.preprocessing.ctx.read import read_observation
 
-from mars_bench.coarser.building.project import projected_sample_counts
+from mars_bench.coarser.building.project import projected_sample_counts_and_label
 from mars_bench.coarser.models import CoarserSample, SampleObservation
 
 
 def standardised_pooled_sample(
-    counts: np.ndarray, observation: CtxObservation
+    counts: np.ndarray, label: dict[str, str], observation: CtxObservation
 ) -> SampleObservation:
     """Return one projected sample standardised by its observation and averaged to 48 m.
 
     Args:
         counts: The sample's calibrated counts at 6 m, blank where nothing was measured.
+        label: Its projected label merged over the observation's, giving its angles.
         observation: The observation it was cut from, whose statistics and pool apply.
 
     Returns:
@@ -46,6 +50,11 @@ def standardised_pooled_sample(
         pooled_pixels(standardised, measured, observation.pool).astype(np.float16),
         split_blocks(measured, observation.pool).any(axis=WITHIN),
         ctx.PIXEL_RESOLUTION_M * observation.pool,
+        {
+            name: value
+            for name, value in label_acquisition(label).items()
+            if value is not None
+        },
     )
 
 
@@ -73,7 +82,8 @@ def calibrated_samples(
     try:
         return [
             standardised_pooled_sample(
-                projected_sample_counts(observation, one, side_m), observation
+                *projected_sample_counts_and_label(observation, one, side_m),
+                observation,
             )
             for one in samples
         ]

@@ -7,6 +7,7 @@ import tifffile
 from mars_multisensor_dataset.building.configs import ctx
 from mars_multisensor_dataset.building.preprocessing.ctx.isis import (
     export_image,
+    read_cube_label,
     run_isis,
 )
 from mars_multisensor_dataset.building.preprocessing.ctx.models.observation import (
@@ -14,6 +15,7 @@ from mars_multisensor_dataset.building.preprocessing.ctx.models.observation impo
 )
 from mars_multisensor_dataset.building.preprocessing.ctx.models.sample import BLANK
 from mars_multisensor_dataset.common.maths.geodesy import HALF_TURN, TURN
+from mars_multisensor_dataset.common.pds import labels
 
 from mars_bench.coarser.models import CoarserSample
 from mars_bench.coarser.square import square_half_spans_deg
@@ -28,10 +30,10 @@ End
 """
 
 
-def projected_sample_counts(
+def projected_sample_counts_and_label(
     observation: CtxObservation, sample: CoarserSample, side_m: float
-) -> np.ndarray:
-    """Return one sample of an observation, projected square at 6 m.
+) -> tuple[np.ndarray, dict[str, str]]:
+    """Return one sample of an observation projected square at 6 m, and its label.
 
     Args:
         observation: The calibrated observation, which says where its lines fall.
@@ -41,6 +43,7 @@ def projected_sample_counts(
     Returns:
         counts: The calibrated counts, blank where nothing was measured, rows from
             the north. (N, N)
+        label: The projected label merged over the observation's, as in training.
 
     Raises:
         RuntimeError: When an ISIS application fails.
@@ -93,6 +96,7 @@ def projected_sample_counts(
         )
         export_image(projected, image)
         counts = tifffile.imread(image)
+        label = labels.merge(read_cube_label(projected), observation.label)
     finally:
         for path in work.parent.glob(f"{work.name}.*"):
             path.unlink()
@@ -100,4 +104,4 @@ def projected_sample_counts(
     pixels = np.full((side, side), BLANK, counts.dtype)
     held = counts[:side, :side]
     pixels[: held.shape[0], : held.shape[1]] = held
-    return pixels
+    return pixels, label
