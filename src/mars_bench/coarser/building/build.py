@@ -53,7 +53,7 @@ def build_observation_samples(
 def build_coarser_dataset(
     source_root: Path, side_m: float, workers: int | None = None
 ) -> int:
-    """Build every sample of one source, a file per CTX observation, as in training.
+    """Build every sample of one source, a file per CTX observation not yet written.
 
     Args:
         source_root: The source's directory, holding its samples.
@@ -69,7 +69,8 @@ def build_coarser_dataset(
     by_pdsid: dict[str, list[CoarserSample]] = {}
     for one in read_coarser_samples(source_root):
         for pdsid in one.pdsids:
-            by_pdsid.setdefault(pdsid, []).append(one)
+            if not observation_samples_path(root, pdsid).exists():
+                by_pdsid.setdefault(pdsid, []).append(one)
     print(f"building {len(by_pdsid)} CTX observations", flush=True)
     with cancellable_pool(ProcessPoolExecutor(settings.workers)) as pool:
         failed = [

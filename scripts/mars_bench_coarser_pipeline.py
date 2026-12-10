@@ -14,7 +14,7 @@ from omegaconf import DictConfig
 
 from mars_bench.coarser.building.build import build_coarser_dataset
 from mars_bench.coarser.conequest.labels import label_conequest
-from mars_bench.coarser.configs import COARSER_ROOT, DATASET_FOLDER, SAMPLES_NAME
+from mars_bench.coarser.configs import COARSER_ROOT, DATASET_FOLDER
 from mars_bench.coarser.domars.labels import label_domars16k
 from mars_bench.coarser.models import CoarserSource
 from mars_bench.configs import MARS_BENCH_ROOT, read_mars_bench_settings
@@ -89,7 +89,7 @@ def published_coarser_build(
     overrides=(),
     source: str = CoarserSource.conequest,
 ):
-    """Build one source's samples from CTX on DigitalHub, and publish them.
+    """Build on DigitalHub one source's samples not yet published, and publish them.
 
     Args:
         project: The DigitalHub project the folder is logged into.
@@ -110,7 +110,6 @@ def published_coarser_build(
         project,
         store.MARS_BENCH,
         root,
-        [SAMPLES_NAME],
         subfolder=root.relative_to(MARS_BENCH_ROOT).as_posix(),
     )
     failed = build_coarser(source, overrides, workers)
