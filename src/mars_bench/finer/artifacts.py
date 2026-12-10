@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+from pathlib import Path
 
 import numpy as np
 import pyarrow.parquet as pq
@@ -13,18 +14,19 @@ from mars_bench.models import ClassifiedImage, DetectedImage, SegmentedImage
 
 
 def read_finer_split(
-    task: str, split: str
+    task: str, split: str, root: Path = FINER_ROOT
 ) -> list[ClassifiedImage] | list[SegmentedImage] | list[DetectedImage]:
     """Read every image of one split of a fetched task, as its kind of task holds it.
 
     Args:
         task: The task, as `mars_bench.yaml` names it under `finer.tasks`.
         split: The split, train, val or test.
+        root: Where the fetched tasks lie, a folder per task.
 
     Returns:
         images: Every image of the split, classified, segmented or detected.
     """
-    paths = sorted((FINER_ROOT / task).glob(SPLIT_FILES.format(split=split)))
+    paths = sorted((root / task).glob(SPLIT_FILES.format(split=split)))
     rows = pq.read_table(paths).to_pylist()
     decoded = [
         np.asarray(Image.open(io.BytesIO(row["image"]["bytes"]))) for row in rows
