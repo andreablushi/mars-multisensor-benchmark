@@ -18,7 +18,10 @@ from mars_multisensor_dataset.building.preprocessing.ctx.models.sample import BL
 from mars_multisensor_dataset.building.preprocessing.ctx.normalize import (
     normalized_pixels,
 )
-from mars_multisensor_dataset.building.preprocessing.ctx.pool import WITHIN
+from mars_multisensor_dataset.building.preprocessing.ctx.pool import (
+    WITHIN,
+    pooled_pixels,
+)
 from mars_multisensor_dataset.building.preprocessing.ctx.read import read_observation
 
 from mars_bench.coarser.building.project import projected_sample_counts
@@ -39,13 +42,9 @@ def standardised_pooled_sample(
     """
     measured = counts != BLANK
     standardised = normalized_pixels(counts, measured, observation.statistics)
-    count = split_blocks(measured, observation.pool).sum(axis=WITHIN, dtype=np.float32)
-    values = split_blocks(standardised, observation.pool).sum(axis=WITHIN) / np.maximum(
-        count, 1
-    )
     return SampleObservation(
-        values.astype(np.float16),
-        count > 0,
+        pooled_pixels(standardised, measured, observation.pool).astype(np.float16),
+        split_blocks(measured, observation.pool).any(axis=WITHIN),
         ctx.PIXEL_RESOLUTION_M * observation.pool,
     )
 
