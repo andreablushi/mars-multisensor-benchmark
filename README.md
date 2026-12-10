@@ -66,6 +66,7 @@ One artifact per part, under the dataset version, mirrored under `data/<version>
 ```bash
 ./scripts/dh_download.sh                       # ice-consistency and the lava flow labels
 ./scripts/dh_download.sh lavaflow-candidates   # every candidate crop, before the review
+./scripts/dh_download.sh mars-bench-labels mars-bench-conequest  # what the Mars-Bench notebook reads, DoMars16k's samples aside
 uv run --group digitalhub python scripts/dh_upload.py   # publish the lava flow verdicts
 ```
 
