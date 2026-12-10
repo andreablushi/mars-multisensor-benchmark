@@ -13,7 +13,10 @@ from mars_multisensor_dataset.visualization.config import MARS_PIXELS
 from matplotlib.axes import Axes
 
 from common.maps import category_map_image
-from mars_bench.coarser.building.artifacts import read_sample_observations
+from mars_bench.coarser.building.artifacts import (
+    gap_filled_sample_observation,
+    read_sample_observations,
+)
 from mars_bench.coarser.models import CoarserSample
 from mars_bench.visualization import config
 
@@ -66,16 +69,16 @@ def shown_sample(
     Args:
         axis: The axis it is drawn on.
         root: The build's root, holding a file per CTX observation.
-        sample: The sample drawn, as the first observation measuring any of it saw it.
+        sample: The sample drawn, its observations filling each other's gaps.
         side_m: The sample's side in metres.
 
     Returns:
-        pdsid: The observation drawn, or None when none of the sample's is on disk.
+        pdsids: The observations drawn, or None when none of the sample's is on disk.
     """
     observations = read_sample_observations(root, sample)
     if not observations:
         return None
-    pdsid, observation = next(iter(observations.items()))
+    observation = gap_filled_sample_observation(observations)
     shown = np.where(
         observation.measured, observation.values.astype(np.float32), np.nan
     )
@@ -93,4 +96,4 @@ def shown_sample(
     axis.set_ylim(-half, half)
     axis.set_xlabel("East of centre (m)")
     axis.set_ylabel("North of centre (m)")
-    return pdsid
+    return " + ".join(observations)

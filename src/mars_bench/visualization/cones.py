@@ -136,13 +136,13 @@ def cone_image_panel(
     figure = Figure(figsize=config.FIGURE_SIZE, layout="constrained")
     axes = figure.subplots(1, 2)
     for axis, task in zip(axes, config.TASKS, strict=True):
-        pdsid = shown_sample(axis, root, sample, side_m)
-        if pdsid is None:
+        pdsids = shown_sample(axis, root, sample, side_m)
+        if pdsids is None:
             return panels.unavailable(config.NOT_BUILT)
         panels.titled(axis, task)
     figure.suptitle(
         f"{sample.sample}, {sample.centre_lat:.2f}° N {sample.centre_lon:.2f}° E,"
-        f" {pdsid}",
+        f" {pdsids}",
         fontsize=14,
     )
     if outline is not None:

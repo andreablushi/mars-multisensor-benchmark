@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 import h5py
@@ -63,3 +63,23 @@ def read_sample_observations(
                     group["values"][()], group["measured"][()], group.attrs["pixel_m"]
                 )
     return observations
+
+
+def gap_filled_sample_observation(
+    observations: Mapping[str, SampleObservation],
+) -> SampleObservation:
+    """Return one sample's observations as one, each filling what those before left.
+
+    Args:
+        observations: The sample's observations, widest first, as read back.
+
+    Returns:
+        observation: The first observation, its unmeasured pixels taken from the next.
+    """
+    first, *rest = observations.values()
+    values, measured = first.values.copy(), first.measured.copy()
+    for one in rest:
+        filled = one.measured & ~measured
+        values[filled] = one.values[filled]
+        measured |= one.measured
+    return SampleObservation(values, measured, first.pixel_m)
