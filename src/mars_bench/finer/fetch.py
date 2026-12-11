@@ -10,7 +10,7 @@ from mars_bench.finer.configs import FINER_ROOT, LEFT_OUT
 
 
 def download_finer_tasks(tasks: Mapping[str, str]) -> None:
-    """Fetch every task's splits as Mars-Bench publishes them, without partition copies.
+    """Fetch every task's splits as Mars-Bench publishes them, but for what is left out.
 
     Args:
         tasks: The Hugging Face dataset of every task, by its name.

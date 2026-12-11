@@ -23,7 +23,7 @@ def fetch_every_finer_task(overrides: Sequence[str] = ()) -> None:
     Args:
         overrides: Hydra overrides of the Mars-Bench config file.
     """
-    download_finer_tasks(read_mars_bench_settings(overrides).finer.tasks)
+    download_finer_tasks(read_mars_bench_settings(overrides).finer)
 
 
 @handler(outputs=[store.MARS_BENCH])

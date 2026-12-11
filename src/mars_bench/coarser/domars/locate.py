@@ -40,7 +40,7 @@ from mars_bench.coarser.domars.configs import (
 )
 from mars_bench.coarser.domars.models import (
     DoMarsChip,
-    DoMarsLabel,
+    DoMarsSample,
     DoMarsSettings,
     ProjectedFrame,
 )
@@ -128,7 +128,7 @@ def projected_frame(
 
 def located_domars_chips(
     chips: Sequence[DoMarsChip], settings: DoMarsSettings
-) -> list[DoMarsLabel]:
+) -> list[DoMarsSample]:
     """Return every chip placed on Mars by the projected observation it was cut from.
 
     Args:
@@ -136,12 +136,12 @@ def located_domars_chips(
         settings: Where ASU serves projected observations.
 
     Returns:
-        labels: Every chip with its centre and side, grouped by its observation.
+        samples: Every chip with its centre and side, grouped by its observation.
     """
     by_pdsid: dict[str, list[DoMarsChip]] = {}
     for chip in chips:
         by_pdsid.setdefault(chip.pdsid, []).append(chip)
-    labels = []
+    samples = []
     with httpx.Client(
         follow_redirects=True, verify=TLS_CONTEXT, timeout=REQUEST_TIMEOUT
     ) as client:
@@ -153,10 +153,10 @@ def located_domars_chips(
                     frame.north_m - (chip.y + 0.5) * frame.pixel_m,
                     inverse=True,
                 )
-                labels.append(
-                    DoMarsLabel(
+                samples.append(
+                    DoMarsSample(
                         sample=chip.sample,
-                        pdsid=pdsid,
+                        pdsids=(pdsid,),
                         centre_lon=float(geodesy.normalise_longitude(lon)),
                         centre_lat=lat,
                         side_m=CHIP_PIXELS * frame.pixel_m,
@@ -165,4 +165,4 @@ def located_domars_chips(
                     )
                 )
             print(f"domars16k: {pdsid} placed", flush=True)
-    return labels
+    return samples

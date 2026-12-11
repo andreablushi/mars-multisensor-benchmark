@@ -1,10 +1,12 @@
-"""The DoMars16k settings, one chip as annotated, the frame placing it, its label."""
+"""The DoMars16k settings, one chip as annotated, the frame placing it, its sample."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
 from pyproj import Proj
+
+from mars_bench.coarser.models import CoarserSample
 
 
 @dataclass(slots=True)
@@ -60,23 +62,15 @@ class ProjectedFrame:
 
 
 @dataclass(frozen=True, slots=True)
-class DoMarsLabel:
-    """One DoMars16k chip, the sample centred on it, and its landform.
+class DoMarsSample(CoarserSample):
+    """One DoMars16k chip, in the middle of its sample, and its landform.
 
     Attributes:
-        sample: The chip, as DoMars16k names its file without the suffix.
-        pdsid: The CTX observation it was cut from, the one observation of its sample.
-        centre_lon: The longitude of its centre, -180 to 180.
-        centre_lat: The latitude of its centre, in degrees.
-        side_m: Its side in metres, at the middle of its sample.
+        side_m: The chip's side in metres, at the middle of its sample.
         landform: The class, as DoMars16k abbreviates it, such as "cra".
         label: The class's index, as Mars-Bench numbers it.
     """
 
-    sample: str
-    pdsid: str
-    centre_lon: float
-    centre_lat: float
     side_m: float
     landform: str
     label: int

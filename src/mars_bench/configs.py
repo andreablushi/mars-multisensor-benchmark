@@ -10,34 +10,14 @@ from common.paths import CONFIGS_ROOT, VERSION_ROOT
 from mars_bench.models import MarsBenchSettings
 
 MARS_BENCH_ROOT = VERSION_ROOT / "mars_bench"
-
-CLASS_NAMES = {
-    "domars16k": (
-        "Aeolian Straight",
-        "Rough Terrain",
-        "Cliff",
-        "Aeolian Curved",
-        "Textured Terrain",
-        "Smooth Terrain",
-        "Mass Wasting",
-        "Ridge",
-        "Slope Streaks",
-        "Mounds",
-        "Channel",
-        "Gullies",
-        "Crater Field",
-        "Crater",
-        "Mixed Terrain",
-    ),
-    "change_cls_ctx": ("No Change", "Change"),
-}
+CLASS_NAMES_FILE = "mapping.json"
 
 
 def read_mars_bench_settings(overrides: Sequence[str] = ()) -> MarsBenchSettings:
     """Read `mars_bench.yaml` with its overrides.
 
     Args:
-        overrides: Hydra overrides of the file, such as `coarser.side_m=10752`.
+        overrides: Hydra overrides of the file, such as `coarser.side_pixels=224`.
 
     Returns:
         settings: The tasks fetched at 6 m, and how the 48 m samples are labelled.

@@ -4,15 +4,10 @@ from __future__ import annotations
 
 import re
 
-from mars_multisensor_dataset.common.disk import parquet
-
 from mars_bench.coarser.configs import COARSER_ROOT
-from mars_bench.coarser.domars.models import DoMarsLabel
 from mars_bench.coarser.models import CoarserSource
 
 DOMARS_ROOT = COARSER_ROOT / CoarserSource.domars16k
-LABELS_NAME = "domars16k_labels.parquet"
-LABELS = parquet.schema_of(DoMarsLabel)
 
 ANNOTATION_NAME = "annotation.csv"
 CHIP_NAME = re.compile(r"^(?P<pdsid>.+)_CX(?P<x>\d+)_CY(?P<y>\d+)\.\w+$")

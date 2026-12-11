@@ -1,4 +1,4 @@
-"""The Mars-Bench settings, and one image of a task as every resolution hands it."""
+"""The Mars-Bench settings, and one image of a task as Mars-Bench publishes it."""
 
 from __future__ import annotations
 
@@ -7,10 +7,24 @@ from dataclasses import dataclass
 import numpy as np
 
 from common.models import ScriptSettings
-from mars_bench.coarser.models import CoarserSettings, CoarserSource
-from mars_bench.finer.models import FinerSettings
+from mars_bench.coarser.conequest.models import ConeQuestSettings
+from mars_bench.coarser.domars.models import DoMarsSettings
+from mars_bench.coarser.models import CoarserSource
 
-IGNORED = 255
+
+@dataclass(slots=True)
+class CoarserSettings:
+    """How the 48 m samples are laid out and labelled.
+
+    Attributes:
+        side_pixels: The side of every sample, in 48 m pixels.
+        conequest: The ConeQuest region labelled.
+        domars16k: Where DoMars16k's chips are read from.
+    """
+
+    side_pixels: int
+    conequest: ConeQuestSettings
+    domars16k: DoMarsSettings
 
 
 @dataclass(slots=True)
@@ -20,13 +34,13 @@ class MarsBenchSettings(ScriptSettings):
     Attributes:
         labels: Whether the coarser script labels a source, rather than build it.
         source: The 48 m source labelled or built.
-        finer: The tasks fetched as Mars-Bench publishes them.
+        finer: The Hugging Face dataset of every task fetched at 6 m, by its name.
         coarser: How the 48 m samples are laid out and labelled.
     """
 
     labels: bool
     source: CoarserSource
-    finer: FinerSettings
+    finer: dict[str, str]
     coarser: CoarserSettings
 
 
@@ -50,12 +64,10 @@ class SegmentedImage:
     Attributes:
         image: The image, rows from the top. (H, W) or (H, W, C)
         mask: The class index of every pixel. (H, W)
-        classes: The name of every class, by its index.
     """
 
     image: np.ndarray
     mask: np.ndarray
-    classes: tuple[str, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,9 +77,7 @@ class DetectedImage:
     Attributes:
         image: The image, rows from the top. (H, W) or (H, W, C)
         boxes: Each box's left, top, right and bottom edges in pixels. (N, 4)
-        categories: Each box's category.
     """
 
     image: np.ndarray
     boxes: np.ndarray
-    categories: tuple[str, ...]

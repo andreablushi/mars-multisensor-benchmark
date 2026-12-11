@@ -5,17 +5,19 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from common.split import balanced_kfold_split, square_of
-from mars_bench.coarser.conequest.models import ConeSegmentationLabel
-from mars_bench.coarser.domars.models import DoMarsLabel
+from mars_bench.artifacts import decoded_pixels
+from mars_bench.coarser.conequest.configs import CONEQUEST_SQUARE_DEG
+from mars_bench.coarser.conequest.models import ConeImage
+from mars_bench.coarser.domars.models import DoMarsSample
 
 
-def cone_image_split(
-    labels: Sequence[ConeSegmentationLabel], folds: int, seed: int
+def split_conequest(
+    images: Sequence[ConeImage], folds: int, seed: int
 ) -> tuple[list[str], list[str], list[str]]:
-    """Return the ConeQuest images split by subtile, balanced on holding a cone.
+    """Return the ConeQuest images split by square, balanced on holding a cone.
 
     Args:
-        labels: Each image's cones.
+        images: Every image.
         folds: How many equal folds the images are dealt into.
         seed: What fixes the deal.
 
@@ -25,21 +27,24 @@ def cone_image_split(
         test: The test images.
     """
     return balanced_kfold_split(
-        [one.sample for one in labels],
-        [any(one.resolved) for one in labels],
-        [one.subtile for one in labels],
+        [one.sample for one in images],
+        [bool(decoded_pixels(one.mask).any()) for one in images],
+        [
+            square_of(one.centre_lat, one.centre_lon, CONEQUEST_SQUARE_DEG)
+            for one in images
+        ],
         folds,
         seed,
     )
 
 
-def chip_split(
-    labels: Sequence[DoMarsLabel], folds: int, seed: int
+def split_domars(
+    chips: Sequence[DoMarsSample], folds: int, seed: int
 ) -> tuple[list[str], list[str], list[str]]:
     """Return the DoMars16k chips split by square, balanced on their landform.
 
     Args:
-        labels: Each chip's place and landform.
+        chips: Every chip.
         folds: How many equal folds the chips are dealt into.
         seed: What fixes the deal.
 
@@ -49,9 +54,9 @@ def chip_split(
         test: The test chips.
     """
     return balanced_kfold_split(
-        [one.sample for one in labels],
-        [one.label for one in labels],
-        [square_of(one.centre_lat, one.centre_lon) for one in labels],
+        [one.sample for one in chips],
+        [one.label for one in chips],
+        [square_of(one.centre_lat, one.centre_lon) for one in chips],
         folds,
         seed,
     )

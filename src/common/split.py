@@ -11,17 +11,20 @@ from sklearn.model_selection import StratifiedGroupKFold
 SQUARE_DEG = 10.0
 
 
-def square_of(centre_lat: float, centre_lon: float) -> tuple[int, int]:
-    """Return the square of SQUARE_DEG degrees a place's centre lies in.
+def square_of(
+    centre_lat: float, centre_lon: float, side_deg: float = SQUARE_DEG
+) -> tuple[int, int]:
+    """Return the square of some degrees a side a place's centre lies in.
 
     Args:
         centre_lat: The latitude of the centre, in degrees.
         centre_lon: The longitude of the centre, in degrees.
+        side_deg: The side of every square, in degrees.
 
     Returns:
         square: Its row and column of squares.
     """
-    return math.floor(centre_lat / SQUARE_DEG), math.floor(centre_lon / SQUARE_DEG)
+    return math.floor(centre_lat / side_deg), math.floor(centre_lon / side_deg)
 
 
 def balanced_kfold_split(

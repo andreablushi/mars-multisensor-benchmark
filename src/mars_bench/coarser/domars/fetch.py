@@ -1,4 +1,4 @@
-"""The DoMars16k chips read from its annotation, each in the pixels it was cut from."""
+"""The DoMars16k chips its annotation lists, each in the pixels it was cut from."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from mars_bench.coarser.domars.models import DoMarsChip, DoMarsSettings
 from mars_bench.fetch import downloaded_task_file
 
 
-def read_domars_chips(settings: DoMarsSettings) -> list[DoMarsChip]:
+def fetch_domars_chips(settings: DoMarsSettings) -> list[DoMarsChip]:
     """Return every chip DoMars16k annotates, in its annotation's order.
 
     Args:

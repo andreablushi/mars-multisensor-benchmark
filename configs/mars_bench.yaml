@@ -20,27 +20,25 @@ dh: false
 # With dh, the branch, tag, or commit the platform clones.
 ref: main
 
-# Whether the coarser pipeline lays out a source's samples, labels them and picks their CTX, rather than build them.
+# Whether the coarser pipeline lays out a source's samples, labels them and picks their CTX, rather than build their images.
 labels: false
 
 # The 48 m source the coarser pipeline labels or builds, conequest or domars16k.
 source: conequest
 
-# The tasks fetched as Mars-Bench publishes them, at 6 m.
+# The Hugging Face dataset of every task fetched as Mars-Bench publishes it, at 6 m, by its name.
 finer:
-  # The Hugging Face dataset of every CTX task, by its name.
-  tasks:
-    conequest_seg: Mirali33/mb-conequest_seg
-    conequest_det: Mirali33/mb-conequest_det
-    domars16k: Mirali33/mb-domars16k
-    dust_devil_det: Mirali33/mb-dust_devil_det
-    mmls: Mirali33/mb-mmls
-    change_cls_ctx: Mirali33/mb-change_cls_ctx
+  conequest_seg: Mirali33/mb-conequest_seg
+  conequest_det: Mirali33/mb-conequest_det
+  domars16k: Mirali33/mb-domars16k
+  dust_devil_det: Mirali33/mb-dust_devil_det
+  mmls: Mirali33/mb-mmls
+  change_cls_ctx: Mirali33/mb-change_cls_ctx
 
 # The sources rebuilt from CTX as 48 m samples, with the training build's preprocessing.
 coarser:
-  # The side of every sample in metres: 320 pixels, 20 CTX patches of 16 pixels.
-  side_m: 15360
+  # The side of every sample in pixels of 48 m: 20 CTX patches of 16.
+  side_pixels: 320
 
   # The ConeQuest region annotated whole, the six Hypanis subtiles of Purohit et al. 2024.
   conequest:
@@ -53,10 +51,6 @@ coarser:
     max_lat: 14.0
     west_lon: 312.0
     east_lon: 318.0
-    # The narrowest cone scored, as the diameter of its area: two 48 m pixels.
-    min_cone_diameter_m: 96.0
-    # The share of an image its CTX observations have to cover.
-    ctx_share: 0.8
 
   # Where DoMars16k's chips are read from, and the projected CTX observations they were cut from.
   domars16k:
