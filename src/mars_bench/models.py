@@ -10,6 +10,8 @@ from common.models import ScriptSettings
 from mars_bench.coarser.models import CoarserSettings, CoarserSource
 from mars_bench.finer.models import FinerSettings
 
+IGNORED = 255
+
 
 @dataclass(slots=True)
 class MarsBenchSettings(ScriptSettings):

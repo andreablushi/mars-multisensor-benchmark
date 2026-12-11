@@ -11,6 +11,27 @@ from mars_bench.models import MarsBenchSettings
 
 MARS_BENCH_ROOT = VERSION_ROOT / "mars_bench"
 
+CLASS_NAMES = {
+    "domars16k": (
+        "Aeolian Straight",
+        "Rough Terrain",
+        "Cliff",
+        "Aeolian Curved",
+        "Textured Terrain",
+        "Smooth Terrain",
+        "Mass Wasting",
+        "Ridge",
+        "Slope Streaks",
+        "Mounds",
+        "Channel",
+        "Gullies",
+        "Crater Field",
+        "Crater",
+        "Mixed Terrain",
+    ),
+    "change_cls_ctx": ("No Change", "Change"),
+}
+
 
 def read_mars_bench_settings(overrides: Sequence[str] = ()) -> MarsBenchSettings:
     """Read `mars_bench.yaml` with its overrides.
