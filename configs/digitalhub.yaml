@@ -48,18 +48,10 @@ resources:
     cpu: 4
     memory: 16Gi
     disk: 16Gi
-  # One 48 m source's samples and labels, its CTX picked from ODE
-  mars_bench_labels:
+  # ConeQuest and DoMars16k fetched at 6 m, 0.9 GB, and averaged to 48 m
+  mars_bench_coarser:
     profile: cpu
     shared: true
     cpu: 4
     memory: 16Gi
     disk: 16Gi
-  # One 48 m source's samples, every CTX scan calibrated by ISIS as the dataset's builds are
-  build_mars_bench:
-    profile: cpu
-    shared: false
-    isis: true
-    cpu: 8
-    memory: 56Gi
-    disk: 64Gi

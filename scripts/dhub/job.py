@@ -25,8 +25,7 @@ STAGES = {
     "lavaflow_labels": "scripts.lavaflow_pipeline:published_lavaflow_labels",
     "build_lavaflow": "scripts.lavaflow_pipeline:published_lavaflow_build",
     "mars_bench_finer": "scripts.mars_bench_finer_pipeline:published_finer_tasks",
-    "mars_bench_labels": "scripts.mars_bench_coarser_pipeline:published_coarser_labels",
-    "build_mars_bench": "scripts.mars_bench_coarser_pipeline:published_coarser_build",
+    "mars_bench_coarser": "scripts.mars_bench_coarser_pipeline:published_coarser_tasks",
 }
 
 

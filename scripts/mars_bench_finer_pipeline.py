@@ -14,7 +14,7 @@ from mars_bench.configs import MARS_BENCH_ROOT, read_mars_bench_settings
 from mars_bench.finer.configs import FINER_ROOT
 from mars_bench.finer.fetch import download_finer_tasks
 
-SWITCHES = ("labels", "source", "dh", "ref")
+SWITCHES = ("dh", "ref")
 
 
 def fetch_every_finer_task(overrides: Sequence[str] = ()) -> None:

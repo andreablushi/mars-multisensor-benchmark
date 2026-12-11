@@ -3,43 +3,63 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 
 from common.models import ScriptSettings
-from mars_bench.coarser.conequest.models import ConeQuestSettings
-from mars_bench.coarser.domars.models import DoMarsSettings
-from mars_bench.coarser.models import CoarserSource
+
+
+@dataclass(slots=True)
+class ConeQuestPooling:
+    """How ConeQuest's cone masks are averaged to 48 m.
+
+    Attributes:
+        cone_share: The least share of a block's pixels that are cone for it to be one.
+    """
+
+    cone_share: float
+
+
+@dataclass(slots=True)
+class DoMarsPooling:
+    """Which DoMars16k classes are kept at 48 m, by Mars-Bench's class codes.
+
+    Attributes:
+        kept: The classes whose detail survives at 48 m, in any order.
+        dropped: The classes whose detail is lost at 48 m.
+    """
+
+    kept: list[str]
+    dropped: list[str]
 
 
 @dataclass(slots=True)
 class CoarserSettings:
-    """How the 48 m samples are laid out and labelled.
+    """How the 48 m tasks are averaged from their 6 m images.
 
     Attributes:
-        side_pixels: The side of every sample, in 48 m pixels.
-        conequest: The ConeQuest region labelled.
-        domars16k: Where DoMars16k's chips are read from.
+        pool: How many 6 m pixels a side one 48 m pixel averages.
+        conequest_seg: How ConeQuest's cone masks are averaged.
+        domars16k: Which DoMars16k classes are kept.
     """
 
-    side_pixels: int
-    conequest: ConeQuestSettings
-    domars16k: DoMarsSettings
+    pool: int
+    conequest_seg: ConeQuestPooling
+    domars16k: DoMarsPooling
 
 
 @dataclass(slots=True)
 class MarsBenchSettings(ScriptSettings):
-    """The tasks fetched at 6 m, and how the 48 m samples are labelled and built.
+    """The tasks fetched at 6 m, and how two of them are averaged to 48 m.
 
     Attributes:
-        labels: Whether the coarser script labels a source, rather than build it.
-        source: The 48 m source labelled or built.
+        building: The dataset's build settings, read for its CTX pool alone.
         finer: The Hugging Face dataset of every task fetched at 6 m, by its name.
-        coarser: How the 48 m samples are laid out and labelled.
+        coarser: How the 48 m tasks are averaged.
     """
 
-    labels: bool
-    source: CoarserSource
+    building: dict[str, Any]
     finer: dict[str, str]
     coarser: CoarserSettings
 

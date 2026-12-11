@@ -17,10 +17,10 @@ def read_mars_bench_settings(overrides: Sequence[str] = ()) -> MarsBenchSettings
     """Read `mars_bench.yaml` with its overrides.
 
     Args:
-        overrides: Hydra overrides of the file, such as `coarser.side_pixels=224`.
+        overrides: Hydra overrides of the file, such as `coarser.pool=4`.
 
     Returns:
-        settings: The tasks fetched at 6 m, and how the 48 m samples are labelled.
+        settings: The tasks fetched at 6 m, and how two of them are averaged to 48 m.
     """
     return load_config(
         "mars_bench", MarsBenchSettings, tuple(overrides), root=CONFIGS_ROOT

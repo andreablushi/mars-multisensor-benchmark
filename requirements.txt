@@ -179,9 +179,7 @@ pygments==2.20.0
 pyparsing==3.3.2
     # via rdflib
 pyproj==3.8.0
-    # via
-    #   mars-multisensor-benchmark
-    #   mars-multisensor-dataset
+    # via mars-multisensor-dataset
 python-dateutil==2.9.0.post0
     # via
     #   botocore
@@ -220,9 +218,7 @@ scipy==1.18.0
 scramp==1.5.0
     # via pg8000
 shapely==2.1.2
-    # via
-    #   mars-multisensor-benchmark
-    #   mars-multisensor-dataset
+    # via mars-multisensor-dataset
 six==1.17.0
     # via
     #   jsonpath-rw

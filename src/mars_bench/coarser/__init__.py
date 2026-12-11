@@ -1,1 +1,1 @@
-"""The 48 m tasks: samples laid out and labelled per source, and built from CTX."""
+"""The Mars-Bench tasks averaged to 48 m."""

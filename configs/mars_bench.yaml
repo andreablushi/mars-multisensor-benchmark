@@ -1,7 +1,8 @@
-# The Mars-Bench CTX tasks: every one fetched as published at 6 m, and ConeQuest and DoMars16k rebuilt from CTX as 48 m samples, here or on DigitalHub.
+# The Mars-Bench CTX tasks: every one fetched as published at 6 m, and ConeQuest and DoMars16k averaged to 48 m, here or on DigitalHub.
 
 defaults:
   - digitalhub@digitalhub
+  - building@building
   - override hydra/job_logging: none
   - override hydra/hydra_logging: none
   - _self_
@@ -13,18 +14,14 @@ hydra:
     dir: .
     subdir: .
   output_subdir: null
+  searchpath:
+    - file://${dataset_configs_root:}
 
 # Whether to submit to DigitalHub instead of running here.
 dh: false
 
 # With dh, the branch, tag, or commit the platform clones.
 ref: main
-
-# Whether the coarser pipeline lays out a source's samples, labels them and picks their CTX, rather than build their images.
-labels: false
-
-# The 48 m source the coarser pipeline labels or builds, conequest or domars16k.
-source: conequest
 
 # The Hugging Face dataset of every task fetched as Mars-Bench publishes it, at 6 m, by its name.
 finer:
@@ -35,26 +32,19 @@ finer:
   mmls: Mirali33/mb-mmls
   change_cls_ctx: Mirali33/mb-change_cls_ctx
 
-# The sources rebuilt from CTX as 48 m samples, with the training build's preprocessing.
+# The tasks averaged to 48 m over the blocks the dataset averages its CTX over, their 6 m images read as `finer` names them.
 coarser:
-  # The side of every sample in pixels of 48 m: 20 CTX patches of 16.
-  side_pixels: 320
+  # How many 6 m pixels a side one 48 m pixel averages, the dataset's own CTX pool.
+  pool: ${building.preprocessing.CTX.pool}
 
-  # The ConeQuest region annotated whole, the six Hypanis subtiles of Purohit et al. 2024.
-  conequest:
-    # The Hugging Face dataset its metadata is read from.
-    repository: Mirali33/mb-conequest_seg
-    # The region, as ConeQuest's metadata names it.
-    region: Hypanis
-    # The box its subtiles cover, in degrees, longitudes 0 to 360.
-    min_lat: 10.0
-    max_lat: 14.0
-    west_lon: 312.0
-    east_lon: 318.0
+  # ConeQuest's cones, outlined.
+  conequest_seg:
+    # The least share of a block's pixels that are cone for the block to be one.
+    cone_share: 0.5
 
-  # Where DoMars16k's chips are read from, and the projected CTX observations they were cut from.
+  # DoMars16k's landforms, by Mars-Bench's class codes, every code in one list alone.
   domars16k:
-    # The Hugging Face dataset its annotation is read from.
-    repository: Mirali33/mb-domars16k
-    # Where ASU serves a projected CTX observation, which the chips' pixel names refer to.
-    projected_url: https://image.mars.asu.edu/stream/{pdsid}.tiff?image=/mars/images/ctx/{volume}/prj_full/{pdsid}.tiff
+    # The classes whose detail survives at 48 m: rough, cliff, aeolian curved, smooth, mass wasting, ridge, mounds, channel, gullies, crater.
+    kept: [rou, cli, aec, smo, fss, rid, sfe, fsf, fsg, cra]
+    # The classes whose detail is lost at 48 m: aeolian straight, textured, slope streaks, crater field, mixed.
+    dropped: [ael, tex, fse, sfx, mix]
