@@ -7,10 +7,24 @@ from pathlib import Path
 
 import numpy as np
 import pyarrow.parquet as pq
-from PIL import Image
+from PIL import Image, ImageSequence
 
 from mars_bench.finer.configs import FINER_ROOT, SPLIT_FILES
 from mars_bench.models import ClassifiedImage, DetectedImage, SegmentedImage
+
+
+def decoded_pixels(encoded: bytes) -> np.ndarray:
+    """Return one image's pixels, a TIFF's pages stacked as its rows, as MMLS's are.
+
+    Args:
+        encoded: The image file.
+
+    Returns:
+        pixels: Its pixels, the channels last where it has any. (H, W) or (H, W, C)
+    """
+    image = Image.open(io.BytesIO(encoded))
+    pages = [np.asarray(page) for page in ImageSequence.Iterator(image)]
+    return np.stack(pages) if len(pages) > 1 else pages[0]
 
 
 def read_finer_split(
@@ -28,9 +42,7 @@ def read_finer_split(
     """
     paths = sorted((root / task).glob(SPLIT_FILES.format(split=split)))
     rows = pq.read_table(paths).to_pylist()
-    decoded = [
-        np.asarray(Image.open(io.BytesIO(row["image"]["bytes"]))) for row in rows
-    ]
+    decoded = [decoded_pixels(row["image"]["bytes"]) for row in rows]
     if "label" in rows[0]:
         return [
             ClassifiedImage(image, row["label"])
