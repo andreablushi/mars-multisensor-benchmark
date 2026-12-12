@@ -8,7 +8,7 @@ from mars_multisensor_dataset.analysis.selector.artifacts import read_selection
 from mars_multisensor_dataset.building import runner
 from mars_multisensor_dataset.building.models.settings import BuildSettings
 
-from lavaflow.analysis.artifacts import (
+from lavaflow.artifacts import (
     read_lavaflow_labels_with_verdicts,
     write_lavaflow_labels,
 )

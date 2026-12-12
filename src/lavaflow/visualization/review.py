@@ -22,7 +22,7 @@ from mars_multisensor_dataset.visualization.training_qualitative.preprocessing i
 )
 from matplotlib.figure import Figure
 
-from lavaflow.analysis.artifacts import write_lavaflow_verdicts
+from lavaflow.artifacts import write_lavaflow_verdicts
 from lavaflow.configs import CANDIDATES_ROOT
 from lavaflow.models import LavaFlowLabel
 from lavaflow.visualization import config

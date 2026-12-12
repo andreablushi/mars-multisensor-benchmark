@@ -8,6 +8,21 @@ from common.models import ScriptSettings
 
 
 @dataclass(slots=True)
+class IceSplitSettings:
+    """How the labelled tiles of one dataset build are split for the finetune.
+
+    Attributes:
+        build: The dataset build whose tiles are split.
+        folds: How many equal folds the tiles are dealt into by square.
+        seed: The pretraining's dataset seed, the deal's own seed named from it.
+    """
+
+    build: str
+    folds: int
+    seed: int
+
+
+@dataclass(slots=True)
 class IceConsistencySettings(ScriptSettings):
     """The settled choices for sampling the SWIM maps under every tile.
 
@@ -16,12 +31,14 @@ class IceConsistencySettings(ScriptSettings):
         threshold_1_5m: The consistency from which a point is icy between 1 and 5 m.
         threshold_5m: The consistency from which a point is icy below 5 m.
         icy_share: The share of its points icy at a depth from which a tile is.
+        split: How the labelled tiles of one build are split.
     """
 
     force: bool
     threshold_1_5m: float
     threshold_5m: float
     icy_share: float
+    split: IceSplitSettings
 
 
 @dataclass(frozen=True, slots=True)

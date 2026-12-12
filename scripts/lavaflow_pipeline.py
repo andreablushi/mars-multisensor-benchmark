@@ -3,48 +3,16 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-
 import hydra
 from dhub import build, store, submit
 from digitalhub_runtime_python import handler
-from mars_multisensor_dataset.analysis.config import analysis_settings
-from mars_multisensor_dataset.common.paths import CONFIGS_ROOT
-from omegaconf import DictConfig, OmegaConf
+from omegaconf import DictConfig
 
 from lavaflow import configs
 from lavaflow.build import build_lavaflow_dataset, prepared_lavaflow_build
 from lavaflow.labels import write_candidate_lavaflow_labels
 
 SWITCHES = ("labels", "annotation", "force", "dh", "ref")
-
-OmegaConf.register_new_resolver("dataset_configs_root", CONFIGS_ROOT.as_posix)
-
-
-def write_every_lavaflow_label(overrides: Sequence[str] = ()) -> None:
-    """List every crop a lava flow reflector is looked for in, and write it.
-
-    Args:
-        overrides: Hydra overrides of the lava flow config file.
-    """
-    write_candidate_lavaflow_labels(
-        analysis_settings(), configs.read_lavaflow_settings(overrides=overrides).regions
-    )
-
-
-def build_lavaflow(overrides: Sequence[str], annotation: bool, force: bool) -> int:
-    """Build the lava flow dataset here, the candidates or the reviewed crops.
-
-    Args:
-        overrides: Hydra overrides of the lava flow config file.
-        annotation: Whether every candidate is built, or only the reviewed crops.
-        force: Whether to build the candidates from nothing; the reviewed crops are.
-
-    Returns:
-        code: A process exit code, non zero when a product failed.
-    """
-    settings = configs.read_lavaflow_settings(overrides=overrides).build
-    return build_lavaflow_dataset(settings, annotation, force)
 
 
 @handler(outputs=[store.LAVAFLOW])
@@ -63,7 +31,9 @@ def published_lavaflow_labels(
         lavaflow: The folder holding the candidate list.
     """
     store.download_published_folder(project, "coverage", store.ARTIFACTS["coverage"])
-    write_every_lavaflow_label(overrides)
+    write_candidate_lavaflow_labels(
+        configs.read_lavaflow_settings(overrides=overrides).regions
+    )
     print("done", flush=True)
     listed = configs.LAVAFLOW_ROOT / configs.LAVAFLOW_LABELS_NAME
     return store.upload_folder_as_artifact(
@@ -134,7 +104,9 @@ def main(composed: DictConfig) -> None:
             "lavaflow_labels", composed.ref, composed.digitalhub, overrides
         )
     elif composed.labels:
-        write_every_lavaflow_label(overrides)
+        write_candidate_lavaflow_labels(
+            configs.read_lavaflow_settings(overrides=overrides).regions
+        )
     elif composed.dh:
         submit.submit_stage_run(
             "build_lavaflow",
@@ -144,7 +116,11 @@ def main(composed: DictConfig) -> None:
             force=composed.force,
             annotation=composed.annotation,
         )
-    elif code := build_lavaflow(overrides, composed.annotation, composed.force):
+    elif code := build_lavaflow_dataset(
+        configs.read_lavaflow_settings(overrides=overrides).build,
+        composed.annotation,
+        composed.force,
+    ):
         raise SystemExit(code)
 
 

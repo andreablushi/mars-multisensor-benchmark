@@ -29,3 +29,14 @@ threshold_5m: 0.5
 
 # The share of a tile's points icy at a depth from which the tile is icy there.
 icy_share: 0.5
+
+# How the labelled tiles of one dataset build are split into training, validation and test.
+split:
+  # The dataset build whose tiles are split, the one the finetune's SWIM benchmark reads.
+  build: training
+
+  # The equal folds the tiles are dealt into by 10-degree square: the first tests, the second validates, the rest train.
+  folds: 10
+
+  # The pretraining's dataset seed, which the deal's seed is named from as the finetune did.
+  seed: 42

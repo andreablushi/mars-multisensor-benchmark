@@ -3,20 +3,39 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Sequence
+from collections.abc import Collection, Mapping
 from pathlib import Path
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from mars_bench.artifacts import pooled_image_bytes
 from mars_bench.coarser.configs import SPLIT_FILE, SPLITS
-from mars_bench.configs import CLASS_NAMES_FILE
-from mars_bench.finer.configs import SPLIT_FILES
+from mars_bench.coarser.pool import pool_image
+from mars_bench.configs import CLASS_NAMES_FILE, SPLIT_FILES
+
+
+def renumbered_kept_classes(
+    mapping: Mapping[str, list[str]], kept: Collection[str]
+) -> dict[int, int]:
+    """Return each kept class's new number, the kept classes in Mars-Bench's order.
+
+    Args:
+        mapping: Each class's code and name, keyed by its number, as `mapping.json`.
+        kept: The class codes kept.
+
+    Returns:
+        numbers: Each kept class's new number, keyed by its Mars-Bench number.
+    """
+    old = sorted(int(number) for number, (code, _) in mapping.items() if code in kept)
+    return {number: new for new, number in enumerate(old)}
 
 
 def build_domars16k(
-    finer: Path, coarser: Path, pool: int, kept: Sequence[str], dropped: Sequence[str]
+    finer: Path,
+    coarser: Path,
+    pool: int,
+    kept: Collection[str],
+    dropped: Collection[str],
 ) -> None:
     """Average DoMars16k's kept chips to 48 m, their classes renumbered in order.
 
@@ -25,17 +44,11 @@ def build_domars16k(
         coarser: Where its 48 m version is written.
         pool: How many 6 m pixels a side one 48 m pixel averages.
         kept: The class codes kept.
-        dropped: The class codes dropped.
-
-    Raises:
-        ValueError: When the two lists do not name every class once between them.
+        dropped: The class codes dropped, counted in what each split loses.
     """
     mapping = json.loads((finer / CLASS_NAMES_FILE).read_text())
-    codes = [code for code, _ in mapping.values()]
-    if sorted([*kept, *dropped]) != sorted(codes):
-        raise ValueError(f"kept {kept} and dropped {dropped} name each of {codes} once")
-    old = sorted(int(number) for number, (code, _) in mapping.items() if code in kept)
-    numbers = {number: new for new, number in enumerate(old)}
+    numbers = renumbered_kept_classes(mapping, kept)
+    lost = {int(number) for number, (code, _) in mapping.items() if code in dropped}
     coarser.mkdir(parents=True, exist_ok=True)
     (coarser / CLASS_NAMES_FILE).write_text(
         json.dumps(
@@ -43,19 +56,28 @@ def build_domars16k(
         )
     )
     for split in SPLITS:
+        read = [
+            row
+            for path in sorted(finer.glob(SPLIT_FILES.format(split=split)))
+            for row in pq.read_table(path).to_pylist()
+        ]
         rows = [
             {
                 "image": {
-                    "bytes": pooled_image_bytes(row["image"]["bytes"], pool),
+                    "bytes": pool_image(row["image"]["bytes"], pool),
                     "path": None,
                 },
                 "label": numbers[row["label"]],
             }
-            for path in sorted(finer.glob(SPLIT_FILES.format(split=split)))
-            for row in pq.read_table(path).to_pylist()
+            for row in read
             if row["label"] in numbers
         ]
         path = coarser / SPLIT_FILE.format(split=split)
         path.parent.mkdir(parents=True, exist_ok=True)
         pq.write_table(pa.Table.from_pylist(rows), path)
-        print(f"mars-bench: domars16k {split} {len(rows)} chips", flush=True)
+        dropped_chips = sum(row["label"] in lost for row in read)
+        print(
+            f"mars-bench: domars16k {split} {len(rows)} chips,"
+            f" {dropped_chips} dropped of {', '.join(dropped)}",
+            flush=True,
+        )

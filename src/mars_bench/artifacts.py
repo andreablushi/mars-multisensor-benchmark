@@ -1,20 +1,23 @@
-"""What the files of either resolution hold: images read or averaged, class names."""
+"""One split of a Mars-Bench task read back at either resolution, and its classes."""
 
 from __future__ import annotations
 
 import io
 import json
+from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 import numpy as np
-from mars_multisensor_dataset.building.preprocessing.ctx.pool import pooled_pixels
+import pyarrow.parquet as pq
 from PIL import Image, ImageSequence
 
-from mars_bench.configs import CLASS_NAMES_FILE
+from mars_bench.configs import CLASS_NAMES_FILE, SPLIT_FILES
+from mars_bench.models import ClassifiedImage, DetectedImage, SegmentedImage
 
 
-def decoded_pixels(encoded: bytes) -> np.ndarray:
-    """Return one image's pixels, a TIFF's pages stacked as its rows, as MMLS's are.
+def convert_bytes_to_array(encoded: bytes) -> np.ndarray:
+    """Return one image file's pixels, a TIFF's pages stacked as rows, as MMLS's are.
 
     Args:
         encoded: The image file.
@@ -27,27 +30,75 @@ def decoded_pixels(encoded: bytes) -> np.ndarray:
     return np.stack(pages) if len(pages) > 1 else pages[0]
 
 
-def pooled_image_bytes(encoded: bytes, pool: int) -> bytes:
-    """Return one image averaged over blocks of `pool` pixels a side, as a PNG.
+def read_classified_image(row: Mapping[str, Any]) -> ClassifiedImage:
+    """Read one image of a classification task.
 
     Args:
-        encoded: The image file.
-        pool: How many pixels a side one block holds.
+        row: The image's row, as Mars-Bench publishes it.
 
     Returns:
-        encoded: The averaged image, each channel alone, rounded to its 8 bits.
+        image: The image and its class.
     """
-    pixels = decoded_pixels(encoded)
-    channels = pixels[..., None] if pixels.ndim == 2 else pixels
-    measured = np.ones(channels.shape[:2], bool)
-    pooled = np.stack(
-        [pooled_pixels(one, measured, pool) for one in np.moveaxis(channels, -1, 0)],
-        -1,
+    return ClassifiedImage(convert_bytes_to_array(row["image"]["bytes"]), row["label"])
+
+
+def read_segmented_image(row: Mapping[str, Any]) -> SegmentedImage:
+    """Read one image of a segmentation task.
+
+    Args:
+        row: The image's row, as Mars-Bench publishes it.
+
+    Returns:
+        image: The image and the class of every pixel.
+    """
+    return SegmentedImage(
+        convert_bytes_to_array(row["image"]["bytes"]),
+        convert_bytes_to_array(row["mask"]["bytes"]),
     )
-    pooled = np.rint(pooled).astype(pixels.dtype)
-    buffer = io.BytesIO()
-    Image.fromarray(pooled[..., 0] if pixels.ndim == 2 else pooled).save(buffer, "PNG")
-    return buffer.getvalue()
+
+
+def read_detected_image(row: Mapping[str, Any]) -> DetectedImage:
+    """Read one image of a detection task.
+
+    Args:
+        row: The image's row, as Mars-Bench publishes it.
+
+    Returns:
+        image: The image and the box of every object in it.
+    """
+    boxes = row["pascal_voc_annotation"]["objects"]["bbox"]
+    edges = [[one["xmin"], one["ymin"], one["xmax"], one["ymax"]] for one in boxes]
+    return DetectedImage(
+        convert_bytes_to_array(row["image"]["bytes"]),
+        np.array(edges, dtype=np.float32).reshape(-1, 4),
+    )
+
+
+READERS = {
+    "domars16k": read_classified_image,
+    "change_cls_ctx": read_classified_image,
+    "conequest_seg": read_segmented_image,
+    "mmls": read_segmented_image,
+    "conequest_det": read_detected_image,
+    "dust_devil_det": read_detected_image,
+}
+
+
+def read_task_split(
+    task: str, split: str, root: Path
+) -> list[ClassifiedImage] | list[SegmentedImage] | list[DetectedImage]:
+    """Read every image of one split of a task, by its kind of task.
+
+    Args:
+        task: The task, as `mars_bench.yaml` names it under `finer`.
+        split: The split, train, val or test.
+        root: Where the tasks of one resolution lie, a folder per task.
+
+    Returns:
+        images: Every image of the split, classified, segmented or detected.
+    """
+    paths = sorted((root / task).glob(SPLIT_FILES.format(split=split)))
+    return [READERS[task](row) for row in pq.read_table(paths).to_pylist()]
 
 
 def read_class_names(root: Path) -> list[str]:

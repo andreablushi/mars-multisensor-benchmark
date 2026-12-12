@@ -6,12 +6,9 @@ from __future__ import annotations
 import digitalhub as dh
 import hydra
 from dhub import store
-from mars_multisensor_dataset.common.paths import CONFIGS_ROOT
-from omegaconf import DictConfig, OmegaConf
+from omegaconf import DictConfig
 
 from lavaflow import configs
-
-OmegaConf.register_new_resolver("dataset_configs_root", CONFIGS_ROOT.as_posix)
 
 
 @hydra.main(config_path="../configs", config_name="lavaflow", version_base="1.3")

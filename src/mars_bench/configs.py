@@ -11,6 +11,7 @@ from mars_bench.models import MarsBenchSettings
 
 MARS_BENCH_ROOT = VERSION_ROOT / "mars_bench"
 CLASS_NAMES_FILE = "mapping.json"
+SPLIT_FILES = "data/{split}-*.parquet"
 
 
 def read_mars_bench_settings(overrides: Sequence[str] = ()) -> MarsBenchSettings:

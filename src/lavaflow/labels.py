@@ -4,27 +4,25 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from mars_multisensor_dataset.analysis.models.settings import AnalysisSettings
+from mars_multisensor_dataset.analysis.config import analysis_settings
 from mars_multisensor_dataset.analysis.selector.filters.admit import floor_km2
 from mars_multisensor_dataset.analysis.utils.tile_group import every_tile, tile_grid
 from mars_multisensor_dataset.building.configs import sharad
 from mars_multisensor_dataset.building.metadata.index import read_observation_metadata
 
-from lavaflow.analysis.artifacts import read_lavaflow_labels, write_lavaflow_labels
 from lavaflow.analysis.candidates import candidate_lavaflow_labels
+from lavaflow.artifacts import read_lavaflow_labels, write_lavaflow_labels
 from lavaflow.configs import CANDIDATES_ROOT
 from lavaflow.models import LavaFlowLabel, LavaFlowRegion
 
 
-def write_candidate_lavaflow_labels(
-    analysis: AnalysisSettings, regions: Mapping[str, LavaFlowRegion]
-) -> None:
+def write_candidate_lavaflow_labels(regions: Mapping[str, LavaFlowRegion]) -> None:
     """List every crop a lava flow reflector is looked for in, and write it.
 
     Args:
-        analysis: The dataset's analysis settings, holding SHARAD's admit floor.
         regions: Every region a paper reports reflectors in, by its name.
     """
+    analysis = analysis_settings()
     radargrams = next(
         one for one in analysis.instrument_sets if one.iid == sharad.LAYOUT.instrument
     )

@@ -1,38 +1,28 @@
 #!/usr/bin/env python
-"""The SWIM ice labels of every grid tile and evaluation box, here or with dh=true."""
+"""The SWIM ice labels of every grid tile, evaluation box and split, here or dh=true."""
 
 from __future__ import annotations
-
-from collections.abc import Sequence
 
 import hydra
 from dhub import store, submit
 from digitalhub_runtime_python import handler
+from mars_multisensor_dataset.building.paths import (
+    OBSERVATION_METADATA_NAME,
+    dataset_root,
+)
 from omegaconf import DictConfig
 
 from ice_consistency.configs import read_ice_consistency_settings
-from ice_consistency.labels import write_evaluation_ice_labels, write_grid_ice_labels
+from ice_consistency.labels import write_every_ice_label
 
 SWITCHES = ("force", "dh", "ref")
-
-
-def write_every_ice_label(force: bool, overrides: Sequence[str] = ()) -> None:
-    """Label the grid tiles and the evaluation boxes with the ice under them.
-
-    Args:
-        force: Whether to fetch the SWIM maps again rather than read them.
-        overrides: Hydra overrides of the ice consistency config file.
-    """
-    settings = read_ice_consistency_settings(overrides)
-    write_grid_ice_labels(force, settings)
-    write_evaluation_ice_labels(settings)
 
 
 @handler(outputs=[store.ICE_CONSISTENCY])
 def published_ice_labels(
     project, force: bool = False, workers: int | None = None, overrides=()
 ):
-    """Label the grid and the evaluation boxes on DigitalHub, and publish them.
+    """Label the grid and the evaluation boxes on DigitalHub, split, and publish them.
 
     Args:
         project: The DigitalHub project the folder is logged into.
@@ -43,8 +33,13 @@ def published_ice_labels(
     Returns:
         ice_consistency: The folder of the SWIM maps and every label they give.
     """
+    settings = read_ice_consistency_settings(overrides)
+    build = settings.split.build
     store.download_published_folder(project, "labels", store.ARTIFACTS["labels"])
-    write_every_ice_label(force, overrides)
+    store.download_published_folder(
+        project, f"dataset-{build}", dataset_root(build), [OBSERVATION_METADATA_NAME]
+    )
+    write_every_ice_label(force, settings)
     print("done", flush=True)
     return store.upload_folder_as_artifact(
         project, store.ICE_CONSISTENCY, store.ARTIFACTS[store.ICE_CONSISTENCY]
@@ -57,7 +52,7 @@ def published_ice_labels(
     version_base="1.3",
 )
 def main(composed: DictConfig) -> None:
-    """Label the grid and the evaluation boxes where it was asked for.
+    """Label the grid and the evaluation boxes, and split, where it was asked for.
 
     Args:
         composed: The script's switches over the ice and the platform configs.
@@ -72,7 +67,7 @@ def main(composed: DictConfig) -> None:
             force=composed.force,
         )
     else:
-        write_every_ice_label(composed.force, overrides)
+        write_every_ice_label(composed.force, read_ice_consistency_settings(overrides))
 
 
 if __name__ == "__main__":

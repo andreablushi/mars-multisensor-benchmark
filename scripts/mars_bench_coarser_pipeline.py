@@ -3,48 +3,16 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-
 import hydra
 from dhub import store, submit
 from digitalhub_runtime_python import handler
-from mars_multisensor_dataset.common.paths import CONFIGS_ROOT
-from omegaconf import DictConfig, OmegaConf
+from omegaconf import DictConfig
 
-from mars_bench.coarser.conequest_build import build_conequest
-from mars_bench.coarser.configs import COARSER_ROOT, COARSER_TASKS
-from mars_bench.coarser.domars_build import build_domars16k
+from mars_bench.coarser.build import build_coarser_tasks
+from mars_bench.coarser.configs import COARSER_ROOT
 from mars_bench.configs import MARS_BENCH_ROOT, read_mars_bench_settings
-from mars_bench.finer.configs import FINER_ROOT
-from mars_bench.finer.fetch import download_finer_tasks
 
 SWITCHES = ("dh", "ref")
-
-OmegaConf.register_new_resolver("dataset_configs_root", CONFIGS_ROOT.as_posix)
-
-
-def write_every_pooled_task(overrides: Sequence[str] = ()) -> None:
-    """Fetch the 48 m tasks at 6 m, as Mars-Bench publishes them, and average them.
-
-    Args:
-        overrides: Hydra overrides of the Mars-Bench config file.
-    """
-    settings = read_mars_bench_settings(overrides)
-    download_finer_tasks({task: settings.finer[task] for task in COARSER_TASKS})
-    coarser = settings.coarser
-    build_conequest(
-        FINER_ROOT / "conequest_seg",
-        COARSER_ROOT / "conequest_seg",
-        coarser.pool,
-        coarser.conequest_seg.cone_share,
-    )
-    build_domars16k(
-        FINER_ROOT / "domars16k",
-        COARSER_ROOT / "domars16k",
-        coarser.pool,
-        coarser.domars16k.kept,
-        coarser.domars16k.dropped,
-    )
 
 
 @handler(outputs=[store.MARS_BENCH])
@@ -59,7 +27,7 @@ def published_coarser_tasks(project, workers: int | None = None, overrides=()):
     Returns:
         mars_bench: The folder holding every 48 m task.
     """
-    write_every_pooled_task(overrides)
+    build_coarser_tasks(read_mars_bench_settings(overrides))
     return store.upload_folder_as_artifact(
         project,
         store.MARS_BENCH,
@@ -81,7 +49,7 @@ def main(composed: DictConfig) -> None:
             "mars_bench_coarser", composed.ref, composed.digitalhub, overrides
         )
     else:
-        write_every_pooled_task(overrides)
+        build_coarser_tasks(read_mars_bench_settings(overrides))
 
 
 if __name__ == "__main__":

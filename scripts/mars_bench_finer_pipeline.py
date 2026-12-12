@@ -3,8 +3,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-
 import hydra
 from dhub import store, submit
 from digitalhub_runtime_python import handler
@@ -15,15 +13,6 @@ from mars_bench.finer.configs import FINER_ROOT
 from mars_bench.finer.fetch import download_finer_tasks
 
 SWITCHES = ("dh", "ref")
-
-
-def fetch_every_finer_task(overrides: Sequence[str] = ()) -> None:
-    """Fetch every task as Mars-Bench publishes it.
-
-    Args:
-        overrides: Hydra overrides of the Mars-Bench config file.
-    """
-    download_finer_tasks(read_mars_bench_settings(overrides).finer)
 
 
 @handler(outputs=[store.MARS_BENCH])
@@ -38,7 +27,7 @@ def published_finer_tasks(project, workers: int | None = None, overrides=()):
     Returns:
         mars_bench: The folder holding every task at 6 m.
     """
-    fetch_every_finer_task(overrides)
+    download_finer_tasks(read_mars_bench_settings(overrides).finer)
     return store.upload_folder_as_artifact(
         project,
         store.MARS_BENCH,
@@ -64,7 +53,7 @@ def main(composed: DictConfig) -> None:
             "mars_bench_finer", composed.ref, composed.digitalhub, overrides
         )
     else:
-        fetch_every_finer_task(overrides)
+        download_finer_tasks(read_mars_bench_settings(overrides).finer)
 
 
 if __name__ == "__main__":

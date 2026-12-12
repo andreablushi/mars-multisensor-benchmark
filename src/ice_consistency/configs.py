@@ -16,6 +16,11 @@ SWIM_MAPS_PATH = ICE_CONSISTENCY_ROOT / "maps.zip"
 SWIM_RADAR_PATH = ICE_CONSISTENCY_ROOT / "radar.zip"
 
 ICE_LABELS_NAME = "ice_labels.parquet"
+ICE_LABELS_PATH = ICE_CONSISTENCY_ROOT / ICE_LABELS_NAME
+SPLITS = ("train", "val", "test")
+SPLIT_LABELS_FILE = "splits/{split}.parquet"
+SPLIT_DRAW = "benchmark/split"
+SQUARE_DEG = 10.0
 
 LAYERS = {
     "Ci_1_5": (SWIM_MAPS_PATH, "SWIM4MIM_Ci_1_5.tif"),

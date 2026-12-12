@@ -2,17 +2,55 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from functools import partial
 
 import ipywidgets as widgets
 import numpy as np
-from mars_multisensor_dataset.visualization import mosaic
+from mars_multisensor_dataset.visualization import mosaic, panels
 from mars_multisensor_dataset.visualization.config import MARS_PIXELS
+from matplotlib.lines import Line2D
 
-from common.maps import category_map_image
 from ice_consistency.models import IceLabel
 from ice_consistency.visualization import config
+
+
+def category_map_image(
+    image: bytes,
+    title: str,
+    groups: Mapping[str, tuple[Sequence[float], Sequence[float]]],
+    marker: float,
+) -> widgets.Image:
+    """Draw every group's points over the mosaic of Mars, one colour per group.
+
+    Args:
+        image: The mosaic of the whole planet, as fetched.
+        title: What the map is titled.
+        groups: Each group's longitudes and latitudes, by what its key entry says.
+        marker: The size every point is drawn at.
+
+    Returns:
+        map: The map, rendered.
+    """
+    figure, axis = mosaic.mars_board(image, title)
+    colours = panels.colours(list(groups))
+    for name, (lon, lat) in groups.items():
+        axis.scatter(
+            lon,
+            lat,
+            s=marker,
+            color=colours[name],
+            linewidth=0,
+            transform=mosaic.LONLAT,
+        )
+    panels.key_beside(
+        figure,
+        [
+            Line2D([], [], marker="o", linestyle="", color=colour, label=name)
+            for name, colour in colours.items()
+        ],
+    )
+    return panels.rendered(figure)
 
 
 def ice_category_of_tile(label: IceLabel) -> str:

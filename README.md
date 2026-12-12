@@ -2,7 +2,7 @@
 
 This repo labels the tiles of the [multi-sensor dataset](https://github.com/andreablushi/mars-multisensor-dataset) for its benchmarks. Every part reads the dataset's grid and selection, and the lava flow part builds its crops with the dataset's own builder.
 
-- `ice_consistency`: the [SWIM](https://swim.psi.edu) ice consistency at 1 to 5 m and below 5 m, sampled on an 11 by 11 grid under every tile between 60S and 60N, and under every box of the evaluation draw.
+- `ice_consistency`: the [SWIM](https://swim.psi.edu) ice consistency at 1 to 5 m and below 5 m, sampled on an 11 by 11 grid under every tile between 60S and 60N, and under every box of the evaluation draw; the training build's labelled tiles split by 10-degree square.
 - `lavaflow`: every SHARAD crop over a region where papers report buried lava flow reflectors, reviewed by eye, and built for the MAE.
 - `mars_bench`: the [Mars-Bench](https://mars-bench.github.io) CTX tasks, fetched as published at 6 m (`finer`), and ConeQuest and DoMars16k averaged from those images to 48 m over the dataset's CTX blocks (`coarser`).
 
@@ -20,7 +20,7 @@ uv run ruff check . && uv run ruff format . # lint, over the whole repo
 Each script runs here by default, or on DigitalHub with `dh=true`. Every argument is a Hydra `key=value` override: a script's switches below, any key of the part's config (`build.name=x`), or `digitalhub.` keys of the platform config (`digitalhub.resources.build_lavaflow.cpu=8`); `-m` sweeps comma-separated values. Run them after the dataset's selection and evaluation draw.
 
 ```bash
-uv run python scripts/ice_consistency_pipeline.py              # the grid and evaluation ice labels
+uv run python scripts/ice_consistency_pipeline.py              # the grid and evaluation ice labels, and the split
 uv run python scripts/lavaflow_pipeline.py labels=true         # list the lava flow crops
 uv run python scripts/lavaflow_pipeline.py annotation=true     # build every candidate, to review
 uv run python scripts/lavaflow_pipeline.py                     # build the reviewed crops
@@ -56,7 +56,7 @@ One artifact per part, under the dataset version, mirrored under `data/<version>
 
 | Artifact | Holds |
 | --- | --- |
-| `<version>-ice-consistency` | `maps.zip`, `radar.zip`, `ice_labels.parquet` of every grid tile, `evaluation/ice_labels.parquet` of every evaluation box |
+| `<version>-ice-consistency` | `maps.zip`, `radar.zip`, `ice_labels.parquet` of every grid tile, `evaluation/ice_labels.parquet` of every evaluation box, `splits/{train,val,test}.parquet` of the training build's labelled tiles |
 | `<version>-lavaflow` | `lavaflow_labels.parquet` (the candidates), `verdicts_lavaflow.json`, `candidates/` and `dataset/` (the two SHARAD builds, each with its own `lavaflow_labels.parquet`) |
 | `<version>-mars-bench` | `finer/<task>` (every task as published, partition and few-shot copies left out), `coarser/<source>` (`samples.parquet`, every sample with its label, and `dataset/`, one HDF5 file per CTX observation) |
 

@@ -13,8 +13,8 @@ from mars_multisensor_dataset.visualization.placement import (
     placed_tile,
 )
 
-from ice_consistency.analysis.artifacts import read_ice_labels
 from ice_consistency.analysis.position import grid_point_positions
+from ice_consistency.artifacts import read_ice_labels
 from ice_consistency.configs import GRID_POINTS
 from ice_consistency.models import IceLabel
 from ice_consistency.visualization import config
