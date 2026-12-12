@@ -44,3 +44,17 @@ class DetectedImage:
 
     image: np.ndarray
     boxes: np.ndarray
+
+
+@dataclass(frozen=True, slots=True)
+class Resolution:
+    """What one resolution's images are, written beside its tasks.
+
+    Attributes:
+        pixel_m: The ground side of one pixel, in metres.
+        clip: The percentiles an image is clipped at before it is standardised,
+            0 and 100 for none.
+    """
+
+    pixel_m: float
+    clip: list[float]

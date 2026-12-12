@@ -16,16 +16,17 @@ from mars_multisensor_dataset.building.preprocessing.common.models.position impo
 from mars_multisensor_dataset.building.preprocessing.ctx.pool import WITHIN
 from PIL import Image
 
-from mars_bench.artifacts import convert_bytes_to_array
+from mars_bench.artifacts import convert_bytes_to_array, write_resolution
 from mars_bench.coarser.configs import COARSER_ROOT, COARSER_TASKS, SPLIT_FILE, SPLITS
 from mars_bench.coarser.pool import pool_image
 from mars_bench.configs import CLASS_NAMES_FILE, SPLIT_FILES, MarsBenchSettings
-from mars_bench.finer.configs import FINER_ROOT
+from mars_bench.finer.configs import FINER_RESOLUTION, FINER_ROOT
 from mars_bench.finer.fetch import download_finer_tasks
+from mars_bench.models import Resolution
 
 
 def build_coarser_tasks(settings: MarsBenchSettings) -> None:
-    """Fetch the 48 m tasks at 6 m, as Mars-Bench publishes them, and average them.
+    """Fetch the 48 m tasks at 6 m, average them, and write their resolution.
 
     Args:
         settings: The tasks fetched at 6 m, and how two of them are averaged.
@@ -44,6 +45,10 @@ def build_coarser_tasks(settings: MarsBenchSettings) -> None:
         coarser.pool,
         coarser.domars16k.kept,
         coarser.domars16k.dropped,
+    )
+    write_resolution(
+        COARSER_ROOT,
+        Resolution(FINER_RESOLUTION.pixel_m * coarser.pool, list(coarser.clip)),
     )
 
 

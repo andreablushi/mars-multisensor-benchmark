@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import json
 from collections.abc import Mapping
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
@@ -12,8 +13,13 @@ import numpy as np
 import pyarrow.parquet as pq
 from PIL import Image, ImageSequence
 
-from mars_bench.configs import CLASS_NAMES_FILE, SPLIT_FILES
-from mars_bench.models import ClassifiedImage, DetectedImage, SegmentedImage
+from mars_bench.configs import CLASS_NAMES_FILE, RESOLUTION_FILE, SPLIT_FILES
+from mars_bench.models import (
+    ClassifiedImage,
+    DetectedImage,
+    Resolution,
+    SegmentedImage,
+)
 
 
 def convert_bytes_to_array(encoded: bytes) -> np.ndarray:
@@ -112,3 +118,26 @@ def read_class_names(root: Path) -> list[str]:
     """
     mapping = json.loads((root / CLASS_NAMES_FILE).read_text())
     return [name for _, name in mapping.values()]
+
+
+def write_resolution(root: Path, resolution: Resolution) -> None:
+    """Write what one resolution's images are beside its tasks.
+
+    Args:
+        root: The resolution's directory, a folder per task.
+        resolution: The ground side of one pixel and the clip of an image.
+    """
+    root.mkdir(parents=True, exist_ok=True)
+    (root / RESOLUTION_FILE).write_text(json.dumps(asdict(resolution)))
+
+
+def read_resolution(root: Path) -> Resolution:
+    """Return what one resolution's images are, as written beside its tasks.
+
+    Args:
+        root: The resolution's directory, a folder per task.
+
+    Returns:
+        resolution: The ground side of one pixel and the clip of an image.
+    """
+    return Resolution(**json.loads((root / RESOLUTION_FILE).read_text()))

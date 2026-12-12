@@ -6,11 +6,12 @@ from collections.abc import Mapping
 
 from huggingface_hub import snapshot_download
 
-from mars_bench.finer.configs import FINER_ROOT, LEFT_OUT
+from mars_bench.artifacts import write_resolution
+from mars_bench.finer.configs import FINER_RESOLUTION, FINER_ROOT, LEFT_OUT
 
 
 def download_finer_tasks(tasks: Mapping[str, str]) -> None:
-    """Fetch every task's splits as Mars-Bench publishes them, but for what is left out.
+    """Fetch every task's splits as Mars-Bench publishes them, and their resolution.
 
     Args:
         tasks: The Hugging Face dataset of every task, by its name.
@@ -23,3 +24,4 @@ def download_finer_tasks(tasks: Mapping[str, str]) -> None:
             ignore_patterns=list(LEFT_OUT),
         )
         print(f"mars-bench: {name} fetched", flush=True)
+    write_resolution(FINER_ROOT, FINER_RESOLUTION)

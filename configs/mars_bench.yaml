@@ -30,6 +30,8 @@ finer:
 coarser:
   # How many 6 m pixels a side one 48 m pixel averages, the dataset's own CTX pool.
   pool: ${building.preprocessing.CTX.pool}
+  # The percentiles a 48 m image is clipped at before it is standardised, the dataset's own CTX clip.
+  clip: ${building.preprocessing.CTX.clip}
 
   # ConeQuest's cones, outlined.
   conequest_seg:

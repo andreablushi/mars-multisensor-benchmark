@@ -35,10 +35,12 @@ class CoarserSettings:
 
     Attributes:
         pool: How many 6 m pixels a side one 48 m pixel averages.
+        clip: The percentiles a 48 m image is clipped at, as the dataset clips CTX.
         conequest_seg: How ConeQuest's cone masks are averaged.
         domars16k: Which DoMars16k classes are kept.
     """
 
     pool: int
+    clip: list[float]
     conequest_seg: ConeQuestPooling
     domars16k: DoMarsPooling

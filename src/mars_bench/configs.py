@@ -14,6 +14,8 @@ from mars_bench.coarser.models import CoarserSettings
 
 MARS_BENCH_ROOT = VERSION_ROOT / "mars_bench"
 CLASS_NAMES_FILE = "mapping.json"
+
+RESOLUTION_FILE = "resolution.json"
 SPLIT_FILES = "data/{split}-*.parquet"
 
 
@@ -22,7 +24,7 @@ class MarsBenchSettings(ScriptSettings):
     """The tasks fetched at 6 m, and how two of them are averaged to 48 m.
 
     Attributes:
-        building: The dataset's build settings, read for its CTX pool alone.
+        building: The dataset's build settings, read for its CTX pool and clip alone.
         finer: The Hugging Face dataset of every task fetched at 6 m, by its name.
         coarser: How the 48 m tasks are averaged.
     """
