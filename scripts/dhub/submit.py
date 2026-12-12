@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Collection, Sequence
+import sys
+from argparse import ArgumentParser, Namespace
+from collections.abc import Sequence
 
 import digitalhub as dh
 from hydra.core.global_hydra import GlobalHydra
@@ -13,20 +15,48 @@ from omegaconf import DictConfig
 from common.paths import REPO_ROOT
 
 
-def command_line_stage_overrides(switches: Collection[str]) -> list[str]:
-    """Return the command line's overrides of the stage's config, clearing Hydra.
+def runner_flags_parser(description: str) -> ArgumentParser:
+    """Return a parser of every pipeline script's flags, beside Hydra's overrides.
 
     Args:
-        switches: The script's own keys, left out with the platform's.
+        description: What the script does, shown by --help.
 
     Returns:
-        overrides: The rest, which the stage composes its own config with.
+        parser: The parser holding --dh and --ref, for the script to add its own.
     """
-    left_out = {*switches, "digitalhub"}
+    parser = ArgumentParser(description=description, allow_abbrev=False)
+    parser.add_argument(
+        "--dh", action="store_true", help="submit to DigitalHub instead of running here"
+    )
+    parser.add_argument(
+        "--ref", default="main", help="with --dh, the branch or tag the platform clones"
+    )
+    return parser
+
+
+def stripped_script_flags(parser: ArgumentParser) -> Namespace:
+    """Read the script's flags off the command line, leaving Hydra its overrides.
+
+    Args:
+        parser: The script's flags.
+
+    Returns:
+        flags: What the command line set them to, their defaults elsewhere.
+    """
+    flags, sys.argv[1:] = parser.parse_known_args()
+    return flags
+
+
+def command_line_stage_overrides() -> list[str]:
+    """Return the command line's overrides of the stage's config, clearing Hydra.
+
+    Returns:
+        overrides: All but the platform's, which the stage composes its own config with.
+    """
     overrides = [
         one
         for one in HydraConfig.get().overrides.task
-        if one.split("=")[0].lstrip("+~").split(".")[0] not in left_out
+        if one.split("=")[0].lstrip("+~").split(".")[0] != "digitalhub"
     ]
     GlobalHydra.instance().clear()
     return overrides
@@ -43,7 +73,7 @@ def submit_stage_run(
 
     Args:
         stage: The stage to submit, as `digitalhub.yaml` names its resources.
-        ref: The branch, tag, or commit the platform clones.
+        ref: The branch or tag the platform clones.
         platform: The DigitalHub config, its overrides applied.
         overrides: Hydra overrides of the stage's own config, handed to the job.
         **parameters: What the handler is called with on the platform.

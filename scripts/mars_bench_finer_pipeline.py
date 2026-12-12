@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""The Mars-Bench tasks fetched as published at 6 m, here or with dh=true."""
+"""The Mars-Bench tasks fetched as published at 6 m, here or with --dh."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from mars_bench.configs import MARS_BENCH_ROOT, read_mars_bench_settings
 from mars_bench.finer.configs import FINER_ROOT
 from mars_bench.finer.fetch import download_finer_tasks
 
-SWITCHES = ("dh", "ref")
+PARSER = submit.runner_flags_parser(__doc__)
 
 
 @handler(outputs=[store.MARS_BENCH])
@@ -47,14 +47,15 @@ def main(composed: DictConfig) -> None:
     Args:
         composed: The Mars-Bench config, the platform's under `digitalhub`.
     """
-    overrides = submit.command_line_stage_overrides(SWITCHES)
-    if composed.dh:
+    overrides = submit.command_line_stage_overrides()
+    if FLAGS.dh:
         submit.submit_stage_run(
-            "mars_bench_finer", composed.ref, composed.digitalhub, overrides
+            "mars_bench_finer", FLAGS.ref, composed.digitalhub, overrides
         )
     else:
         download_finer_tasks(read_mars_bench_settings(overrides).finer)
 
 
 if __name__ == "__main__":
+    FLAGS = submit.stripped_script_flags(PARSER)
     main()

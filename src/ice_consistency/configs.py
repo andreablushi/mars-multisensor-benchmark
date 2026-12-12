@@ -69,14 +69,12 @@ class IceConsistencySettings(ScriptSettings):
     """The settled choices for sampling the SWIM maps under every tile.
 
     Attributes:
-        force: Whether the script fetches the SWIM maps again rather than read them.
         threshold_1_5m: The consistency from which a point is icy between 1 and 5 m.
         threshold_5m: The consistency from which a point is icy below 5 m.
         icy_share: The share of its points icy at a depth from which a tile is.
         split: How the labelled tiles of one build are split.
     """
 
-    force: bool
     threshold_1_5m: float
     threshold_5m: float
     icy_share: float

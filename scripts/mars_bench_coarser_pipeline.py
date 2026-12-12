@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""ConeQuest and DoMars16k averaged from 6 m to 48 m, here or with dh=true."""
+"""ConeQuest and DoMars16k averaged from 6 m to 48 m, here or with --dh."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from mars_bench.coarser.build import build_coarser_tasks
 from mars_bench.coarser.configs import COARSER_ROOT
 from mars_bench.configs import MARS_BENCH_ROOT, read_mars_bench_settings
 
-SWITCHES = ("dh", "ref")
+PARSER = submit.runner_flags_parser(__doc__)
 
 
 @handler(outputs=[store.MARS_BENCH])
@@ -43,14 +43,15 @@ def main(composed: DictConfig) -> None:
     Args:
         composed: The Mars-Bench config, the platform's under `digitalhub`.
     """
-    overrides = submit.command_line_stage_overrides(SWITCHES)
-    if composed.dh:
+    overrides = submit.command_line_stage_overrides()
+    if FLAGS.dh:
         submit.submit_stage_run(
-            "mars_bench_coarser", composed.ref, composed.digitalhub, overrides
+            "mars_bench_coarser", FLAGS.ref, composed.digitalhub, overrides
         )
     else:
         build_coarser_tasks(read_mars_bench_settings(overrides))
 
 
 if __name__ == "__main__":
+    FLAGS = submit.stripped_script_flags(PARSER)
     main()

@@ -14,15 +14,6 @@ hydra:
     subdir: .
   output_subdir: null
 
-# Whether to submit to DigitalHub instead of running here.
-dh: false
-
-# With dh, the branch, tag, or commit the platform clones.
-ref: main
-
-# Whether to fetch the SWIM maps again rather than read them.
-force: false
-
 # The consistency from which a point is icy, per depth (Morgan, Putzig et al. 2025).
 threshold_1_5m: 0.4
 threshold_5m: 0.5

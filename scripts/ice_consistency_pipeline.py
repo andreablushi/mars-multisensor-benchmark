@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""The SWIM ice labels of every grid tile, evaluation box and split, here or dh=true."""
+"""The SWIM ice labels of every grid tile, evaluation box and split, here or --dh."""
 
 from __future__ import annotations
 
@@ -15,7 +15,12 @@ from omegaconf import DictConfig
 from ice_consistency.configs import read_ice_consistency_settings
 from ice_consistency.labels import write_every_ice_label
 
-SWITCHES = ("force", "dh", "ref")
+PARSER = submit.runner_flags_parser(__doc__)
+PARSER.add_argument(
+    "--force",
+    action="store_true",
+    help="fetch the SWIM maps again rather than read them",
+)
 
 
 @handler(outputs=[store.ICE_CONSISTENCY])
@@ -55,20 +60,21 @@ def main(composed: DictConfig) -> None:
     """Label the grid and the evaluation boxes, and split, where it was asked for.
 
     Args:
-        composed: The script's switches over the ice and the platform configs.
+        composed: The ice and the platform configs.
     """
-    overrides = submit.command_line_stage_overrides(SWITCHES)
-    if composed.dh:
+    overrides = submit.command_line_stage_overrides()
+    if FLAGS.dh:
         submit.submit_stage_run(
             "ice_consistency",
-            composed.ref,
+            FLAGS.ref,
             composed.digitalhub,
             overrides,
-            force=composed.force,
+            force=FLAGS.force,
         )
     else:
-        write_every_ice_label(composed.force, read_ice_consistency_settings(overrides))
+        write_every_ice_label(FLAGS.force, read_ice_consistency_settings(overrides))
 
 
 if __name__ == "__main__":
+    FLAGS = submit.stripped_script_flags(PARSER)
     main()

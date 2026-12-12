@@ -12,7 +12,20 @@ from lavaflow import configs
 from lavaflow.build import build_lavaflow_dataset, prepared_lavaflow_build
 from lavaflow.labels import write_candidate_lavaflow_labels
 
-SWITCHES = ("labels", "annotation", "force", "dh", "ref")
+PARSER = submit.runner_flags_parser(__doc__)
+PARSER.add_argument(
+    "--labels", action="store_true", help="list the candidate crops alone"
+)
+PARSER.add_argument(
+    "--annotation",
+    action="store_true",
+    help="build every candidate crop to review, rather than the reviewed ones",
+)
+PARSER.add_argument(
+    "--force",
+    action="store_true",
+    help="build again from nothing, rather than fill in what is missing",
+)
 
 
 @handler(outputs=[store.LAVAFLOW])
@@ -93,36 +106,37 @@ def main(composed: DictConfig) -> None:
     """Run the listing or the build where it was asked for.
 
     Args:
-        composed: The script's switches over the lava flow and the platform configs.
+        composed: The lava flow and the platform configs.
 
     Raises:
         SystemExit: With the build's exit code, when a product failed.
     """
-    overrides = submit.command_line_stage_overrides(SWITCHES)
-    if composed.labels and composed.dh:
+    overrides = submit.command_line_stage_overrides()
+    if FLAGS.labels and FLAGS.dh:
         submit.submit_stage_run(
-            "lavaflow_labels", composed.ref, composed.digitalhub, overrides
+            "lavaflow_labels", FLAGS.ref, composed.digitalhub, overrides
         )
-    elif composed.labels:
+    elif FLAGS.labels:
         write_candidate_lavaflow_labels(
             configs.read_lavaflow_settings(overrides=overrides).regions
         )
-    elif composed.dh:
+    elif FLAGS.dh:
         submit.submit_stage_run(
             "build_lavaflow",
-            composed.ref,
+            FLAGS.ref,
             composed.digitalhub,
             overrides,
-            force=composed.force,
-            annotation=composed.annotation,
+            force=FLAGS.force,
+            annotation=FLAGS.annotation,
         )
     elif code := build_lavaflow_dataset(
         configs.read_lavaflow_settings(overrides=overrides).build,
-        composed.annotation,
-        composed.force,
+        FLAGS.annotation,
+        FLAGS.force,
     ):
         raise SystemExit(code)
 
 
 if __name__ == "__main__":
+    FLAGS = submit.stripped_script_flags(PARSER)
     main()

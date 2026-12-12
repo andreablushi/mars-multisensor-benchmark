@@ -17,12 +17,6 @@ hydra:
   searchpath:
     - file://${dataset_configs_root:}
 
-# Whether to submit to DigitalHub instead of running here.
-dh: false
-
-# With dh, the branch, tag, or commit the platform clones.
-ref: main
-
 # The Hugging Face dataset of every task fetched as Mars-Bench publishes it, at 6 m, by its name.
 finer:
   conequest_seg: Mirali33/mb-conequest_seg
