@@ -5,9 +5,9 @@ from __future__ import annotations
 from mars_bench.coarser.conequest_build import build_conequest
 from mars_bench.coarser.configs import COARSER_ROOT, COARSER_TASKS
 from mars_bench.coarser.domars_build import build_domars16k
+from mars_bench.configs import MarsBenchSettings
 from mars_bench.finer.configs import FINER_ROOT
 from mars_bench.finer.fetch import download_finer_tasks
-from mars_bench.models import MarsBenchSettings
 
 
 def build_coarser_tasks(settings: MarsBenchSettings) -> None:

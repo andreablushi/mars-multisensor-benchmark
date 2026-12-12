@@ -14,8 +14,8 @@ from ice_consistency.configs import (
     ICE_LABELS_NAME,
     SPLIT_LABELS_FILE,
     SPLITS,
+    IceConsistencySettings,
 )
-from ice_consistency.models import IceConsistencySettings
 from ice_consistency.split import ice_tile_split, read_build_tiles
 
 

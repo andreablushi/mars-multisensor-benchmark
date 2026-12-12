@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import shutil
+from dataclasses import dataclass
+from pathlib import Path
 
 from mars_multisensor_dataset.analysis.selector.artifacts import read_selection
+from mars_multisensor_dataset.analysis.selector.models.selection import Selection
 from mars_multisensor_dataset.building import runner
 from mars_multisensor_dataset.building.models.settings import BuildSettings
 
@@ -14,7 +17,21 @@ from lavaflow.artifacts import (
 )
 from lavaflow.building.draw import selections_holding_lavaflow_tracks
 from lavaflow.configs import lavaflow_build_root
-from lavaflow.models import LavaFlowBuild
+
+
+@dataclass(frozen=True, slots=True)
+class LavaFlowBuild:
+    """One lava flow build made ready to run, its labels already written in its root.
+
+    Attributes:
+        root: Where the build is written, the candidates or the reviewed crops.
+        fresh: Whether it is built from nothing rather than filled in.
+        selections: The tiles to build, each holding the tracks labelled on it.
+    """
+
+    root: Path
+    fresh: bool
+    selections: list[Selection]
 
 
 def prepared_lavaflow_build(annotation: bool, force: bool) -> LavaFlowBuild:

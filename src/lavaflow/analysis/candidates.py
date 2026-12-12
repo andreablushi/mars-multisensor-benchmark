@@ -10,7 +10,8 @@ from mars_multisensor_dataset.building.configs import sharad
 from mars_multisensor_dataset.common.maths import box
 from mars_multisensor_dataset.common.models.tile import Tile
 
-from lavaflow.models import LavaFlowLabel, LavaFlowRegion
+from lavaflow.configs import LavaFlowRegion
+from lavaflow.models import LavaFlowLabel
 
 
 def candidate_lavaflow_labels(

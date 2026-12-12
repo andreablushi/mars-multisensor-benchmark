@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
+from mars_multisensor_dataset.building.models.settings import BuildSettings
 from mars_multisensor_dataset.common.config import load_config
+from mars_multisensor_dataset.common.maths.box import Boxed
 
+from common.models import ScriptSettings
 from common.paths import CONFIGS_ROOT, VERSION_ROOT
-from lavaflow.models import LavaFlowSettings
 
 LAVAFLOW_ROOT = VERSION_ROOT / "lavaflow"
 CANDIDATES_ROOT = LAVAFLOW_ROOT / "candidates"
@@ -22,6 +25,46 @@ REFLECTOR = "reflector"
 NONE = "none"
 UNSURE = "unsure"
 KEPT_VERDICTS = (REFLECTOR, NONE)
+
+
+@dataclass(slots=True)
+class LavaFlowRegion(Boxed):
+    """One region a paper reports reflectors in, and the tracks it names there.
+
+    Attributes:
+        source: The paper the region and its tracks are read from.
+        min_lat: The southernmost latitude of the region in degrees.
+        max_lat: The northernmost latitude of the region in degrees.
+        west_lon: The westernmost longitude of the region in degrees, 0 to 360.
+        east_lon: The easternmost longitude of the region in degrees, 0 to 360.
+        tracks: The tracks the paper names, as ODE names them, such as "s_00495001".
+    """
+
+    source: str
+    min_lat: float
+    max_lat: float
+    west_lon: float
+    east_lon: float
+    tracks: list[str]
+
+
+@dataclass(slots=True)
+class LavaFlowSettings(ScriptSettings):
+    """The settled choices for listing the reflector crops, and for building them.
+
+    Attributes:
+        labels: Whether the script lists the candidate crops alone.
+        annotation: Whether it builds every candidate, rather than the reviewed ones.
+        force: Whether it builds from nothing, rather than fill in what is missing.
+        regions: Every region a paper reports reflectors in, by its name.
+        build: How the crops are built, over the dataset's own build choices.
+    """
+
+    labels: bool
+    annotation: bool
+    force: bool
+    regions: dict[str, LavaFlowRegion]
+    build: BuildSettings
 
 
 def read_lavaflow_settings(

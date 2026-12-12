@@ -12,8 +12,8 @@ from mars_multisensor_dataset.building.metadata.index import read_observation_me
 
 from lavaflow.analysis.candidates import candidate_lavaflow_labels
 from lavaflow.artifacts import read_lavaflow_labels, write_lavaflow_labels
-from lavaflow.configs import CANDIDATES_ROOT
-from lavaflow.models import LavaFlowLabel, LavaFlowRegion
+from lavaflow.configs import CANDIDATES_ROOT, LavaFlowRegion
+from lavaflow.models import LavaFlowLabel
 
 
 def write_candidate_lavaflow_labels(regions: Mapping[str, LavaFlowRegion]) -> None:

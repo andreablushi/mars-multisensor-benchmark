@@ -13,8 +13,8 @@ from ice_consistency.analysis.position import (
     grid_point_positions,
     swim_pixels_of_points,
 )
-from ice_consistency.configs import LAYERS, NORTH_LAT
-from ice_consistency.models import IceConsistencySettings, IceLabel
+from ice_consistency.configs import LAYERS, NORTH_LAT, IceConsistencySettings
+from ice_consistency.models import IceLabel
 
 
 def ice_labels_of_boxes(

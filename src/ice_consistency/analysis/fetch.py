@@ -8,6 +8,7 @@ import zipfile
 import httpx
 import numpy as np
 import tifffile
+from mars_multisensor_dataset.common.disk.files import atomic_path
 from mars_multisensor_dataset.common.fetch.http import (
     REQUEST_TIMEOUT,
     TLS_CONTEXT,
@@ -25,19 +26,24 @@ def download_swim_maps(force: bool) -> None:
         force: Whether to fetch them again even when they are on disk.
 
     Raises:
-        FetchError: When a products page answers without the archive it builds.
+        FetchError: When a products page answers neither with the archive nor with
+            where it put it.
     """
     with httpx.Client(verify=TLS_CONTEXT, timeout=REQUEST_TIMEOUT) as client:
         for path, (url, fields) in ARCHIVES.items():
             if path.exists() and not force:
                 continue
-            # The page zips the layers asked for and redirects to where it put them
+            # The page zips the layers asked for, sent back or redirected to
             asked = client.get(
                 url, params=dict.fromkeys(fields, "True") | {"DL-Sel": "True"}
             )
-            if asked.next_request is None:
+            if asked.headers.get("content-type") == "application/zip":
+                with atomic_path(path) as written:
+                    written.write_bytes(asked.content)
+            elif asked.next_request is not None:
+                streamed(str(asked.next_request.url), path, client=client, spans=())
+            else:
                 raise FetchError(f"{url} answered {asked.status_code}, no archive")
-            streamed(str(asked.next_request.url), path, client=client, spans=())
 
 
 def read_swim_consistency_layer(layer: str) -> np.ndarray:
